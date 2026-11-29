@@ -2,10 +2,12 @@ import express from 'express';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { CHAT_CONTEXT_MESSAGES, CHAT_MESSAGE_CHARACTERS } from '../src/data/chatLimits.js';
+import { CHAT_MODELS, DEFAULT_CHAT_MODEL } from '../src/data/chatModels.js';
 import { directReply } from './facts.js';
 import { generateReply } from './gemini.js';
 
 const requestSchema = z.object({
+  model: z.enum(CHAT_MODELS.map(({ id }) => id)).default(DEFAULT_CHAT_MODEL),
   messages: z.array(z.object({
     role: z.enum(['user', 'bot']),
     content: z.string().trim().min(1).max(CHAT_MESSAGE_CHARACTERS),
@@ -42,7 +44,7 @@ export function createApp({ client, limits, origin, behindProxy }) {
   app.post('/api/chat', express.json({ limit: '256kb', inflate: false }), async (req, res) => {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success || parsed.data.messages.at(-1).role !== 'user') {
-      return res.status(400).json({ error: 'Send a conversation ending with a user question.' });
+      return res.status(400).json({ error: 'Choose a supported model and send a conversation ending with a user question.' });
     }
     const recent = parsed.data.messages.slice(-CHAT_CONTEXT_MESSAGES);
     const direct = directReply(recent.at(-1).content);
@@ -50,10 +52,10 @@ export function createApp({ client, limits, origin, behindProxy }) {
 
     const disconnect = new AbortController();
     res.once('close', () => disconnect.abort());
-    const signal = AbortSignal.any([disconnect.signal, AbortSignal.timeout(35_000)]);
+    const signal = AbortSignal.any([disconnect.signal, AbortSignal.timeout(12_000)]);
     const messages = recent.slice(recent.findIndex((msg) => msg.role === 'user'));
     try {
-      const result = await generateReply(client, messages, signal, () => limits.reserve(res.locals.ip));
+      const result = await generateReply(client, parsed.data.model, messages, signal, () => limits.reserve(res.locals.ip));
       if (result.retryAfter) {
         return res.set('Retry-After', String(result.retryAfter)).status(429)
           .json({ error: 'The daily AI request limit has been reached. Try again after midnight UTC.' });
