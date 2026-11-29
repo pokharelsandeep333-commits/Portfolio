@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import gsap from 'gsap';
 import ReactMarkdown from 'react-markdown';
 import { CHAT_CONTEXT_MESSAGES, CHAT_MESSAGE_CHARACTERS } from '../data/chatLimits.js';
+import { CHAT_MODELS, DEFAULT_CHAT_MODEL } from '../data/chatModels.js';
 
 // Shown only on an empty conversation — a blank input gets ignored, whereas a
 // tappable question gives visitors an obvious first move. Each one is
@@ -39,6 +40,7 @@ const Terminal = ({ isOpen, onClose }) => {
     return makeGreeting();
   });
   const [input, setInput] = useState('');
+  const [model, setModel] = useState(DEFAULT_CHAT_MODEL);
   const [isLoading, setIsLoading] = useState(false);
   const messagesRef = useRef(null);
   const inputRef = useRef(null);
@@ -106,6 +108,7 @@ const Terminal = ({ isOpen, onClose }) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          model,
           messages: newMessages.slice(-CHAT_CONTEXT_MESSAGES).map(({ role, content }) => ({
             role,
             content: content.slice(0, CHAT_MESSAGE_CHARACTERS),
@@ -119,7 +122,10 @@ const Terminal = ({ isOpen, onClose }) => {
         return;
       }
 
-      setMessages(prev => [...prev, { role: 'bot', content: data.response || data.error || 'Error' }]);
+      const reply = response.status === 503
+        ? 'Couldn’t get a reply. Try again or choose another model.'
+        : data.response || data.error || 'Error';
+      setMessages(prev => [...prev, { role: 'bot', content: reply }]);
     } catch {
       setMessages(prev => [...prev, { role: 'bot', content: 'Network Error' }]);
     } finally {
@@ -226,9 +232,20 @@ const Terminal = ({ isOpen, onClose }) => {
       </div>
 
         <div
-          className="border-t border-white/10 p-4 bg-white/5 backdrop-blur-xl"
+          className="shrink-0 border-t border-white/10 p-4 bg-white/5 backdrop-blur-xl"
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
+          <label className="mb-3 flex items-center gap-3 text-[#e6f1ff]/80">
+            Model
+            <select
+              value={model}
+              onChange={(event) => setModel(event.target.value)}
+              disabled={isLoading}
+              className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/20 bg-[#050e1f] px-3 py-2 text-base text-[#e6f1ff] [color-scheme:dark] hover:border-[#FFC72C]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFC72C] disabled:opacity-60"
+            >
+              {CHAT_MODELS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
           <input
             type="text"
             maxLength={CHAT_MESSAGE_CHARACTERS}

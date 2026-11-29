@@ -4,6 +4,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 
 describe('Terminal UI', () => {
   beforeEach(() => {
+    localStorage.clear();
     globalThis.fetch = vi.fn(() =>
       Promise.resolve({
         json: () => Promise.resolve({ response: 'Hello' }),
@@ -31,7 +32,8 @@ describe('Terminal UI', () => {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ 
+      body: JSON.stringify({
+        model: 'gemini-4-hydrogen',
         messages: [
           { role: 'bot', content: "Hi, I'm Digital Sandeep, an AI version of Sandeep. Ask me anything about my work, projects, or experience." },
           { role: 'user', content: 'test message' }
@@ -42,6 +44,32 @@ describe('Terminal UI', () => {
     await waitFor(() => {
       expect(screen.getByText('Hello')).toBeInTheDocument();
     });
+  });
+
+  it('lets visitors switch models after an unavailable reply without clearing the conversation', async () => {
+    globalThis.fetch.mockResolvedValueOnce({ status: 503, json: async () => ({ error: 'Unavailable' }) });
+    render(<Terminal isOpen={true} />);
+
+    const picker = screen.getByRole('combobox', { name: 'Model' });
+    expect(picker).toHaveValue('gemini-4-hydrogen');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Gemini 4 Hydrogen', 'Gemini 3.8 Flash', 'Gemini 3.6 Flash', 'Gemini 3.5 Flash-Lite',
+    ]);
+
+    fireEvent.change(picker, { target: { value: 'gemini-3.8-flash' } });
+    fireEvent.click(screen.getByRole('button', { name: 'What have you built with AWS?' }));
+    expect(picker).toBeDisabled();
+    await screen.findByText('Couldn’t get a reply. Try again or choose another model.');
+
+    fireEvent.change(picker, { target: { value: 'gemini-3.5-flash-lite' } });
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'What did you build?' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await screen.findByText('Hello');
+
+    const requests = globalThis.fetch.mock.calls.map(([, options]) => JSON.parse(options.body));
+    expect(requests.map(({ model }) => model)).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
+    expect(requests[1].messages).toContainEqual({ role: 'user', content: 'What have you built with AWS?' });
   });
 
   it('keeps a long transcript visible and sends only recent, size-limited messages', async () => {

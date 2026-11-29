@@ -9,10 +9,10 @@ import { generateReply } from './gemini.js';
 const origin = 'https://portfolio.sandeeppokharel.com.np';
 const user = (content) => ({ role: 'user', content });
 let server, create, limits, url;
-function post(messages, headers = {}) {
+function post(messages, { headers = {}, model } = {}) {
   return fetch(url, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Real-IP': '192.0.2.1', ...headers },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, model }),
   });
 }
 beforeEach(async () => {
@@ -38,10 +38,6 @@ describe('SandeepCloud chat API', () => {
       for await (const chunk of req) body += chunk;
       received.push(JSON.parse(body));
       res.setHeader('Content-Type', 'application/json');
-      if (received.length === 1) {
-        res.writeHead(503).end(JSON.stringify({ error: { code: 503, message: 'Unavailable', status: 'UNAVAILABLE' } }));
-        return;
-      }
       res.end(JSON.stringify({
         id: 'local-test', object: 'interaction', status: 'completed',
         steps: [{ type: 'model_output', content: [{ type: 'text', text: 'Fixture reply' }] }],
@@ -50,30 +46,31 @@ describe('SandeepCloud chat API', () => {
     await once(provider, 'listening');
     try {
       const client = new GoogleGenAI({ apiKey: 'fixture', httpOptions: { baseUrl: `http://127.0.0.1:${provider.address().port}` } });
-      const result = await generateReply(client, [user('What did you build?')], AbortSignal.timeout(4000), () => 0);
+      const result = await generateReply(client, 'gemini-3.6-flash', [user('What did you build?')], AbortSignal.timeout(4000), () => 0);
       expect(result).toEqual({ response: 'Fixture reply' });
-      expect(received.map((body) => body.model)).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash']);
-      expect(received[1]).toMatchObject({ store: false, input: [{ type: 'user_input', content: [{ type: 'text', text: 'What did you build?' }] }] });
+      expect(received).toHaveLength(1);
+      expect(received[0]).toMatchObject({ model: 'gemini-3.6-flash', store: false, input: [{ type: 'user_input', content: [{ type: 'text', text: 'What did you build?' }] }] });
     } finally {
       await new Promise((resolve) => provider.close(resolve));
     }
   });
-  it('falls back when the provider leaves its promise pending after cancellation', async () => {
+  it('stops when the selected model leaves its promise pending past the deadline', async () => {
     vi.useFakeTimers();
     try {
       create.mockImplementationOnce(() => new Promise(() => {}));
-      const result = generateReply({ interactions: { create } }, [user('Projects?')], new AbortController().signal, () => 0);
+      const result = generateReply({ interactions: { create } }, 'gemini-3.6-flash', [user('Projects?')], new AbortController().signal, () => 0);
+      const rejected = expect(result).rejects.toThrow('Attempt timed out');
       await vi.advanceTimersByTimeAsync(10_001);
-      expect(await result).toEqual({ response: 'Generated answer' });
+      await rejected;
+      expect(create).toHaveBeenCalledOnce();
       expect(create.mock.calls[0][1].signal.aborted).toBe(true);
-      expect(create.mock.calls[1][0].model).toBe('gemini-3.8-flash');
     } finally {
       vi.useRealTimers();
     }
   });
   it('stops on disconnect even while a budget reservation is pending', async () => {
     const controller = new AbortController();
-    const result = generateReply({ interactions: { create } }, [user('Projects?')], controller.signal, () => new Promise(() => {}));
+    const result = generateReply({ interactions: { create } }, 'gemini-4-hydrogen', [user('Projects?')], controller.signal, () => new Promise(() => {}));
     controller.abort(new Error('Disconnected'));
     await expect(result).rejects.toThrow('Disconnected');
     expect(create).not.toHaveBeenCalled();
@@ -84,14 +81,14 @@ describe('SandeepCloud chat API', () => {
     expect(create).not.toHaveBeenCalled();
   });
   it.each(['Tell me about ShiftSentry', 'What do you do at DSU?', 'Are you open to internships?'])('answers %s locally', async (q) => {
-    expect((await (await post([user(q)])).json()).response.length).toBeGreaterThan(10);
+    expect((await (await post([user(q)], { model: 'gemini-3.5-flash-lite' })).json()).response.length).toBeGreaterThan(10);
     expect(limits.admit).toHaveBeenCalledOnce();
     expect(limits.reserve).not.toHaveBeenCalled();
     expect(create).not.toHaveBeenCalled();
   });
   it('keeps recent turn roles and caps output without storing the interaction', async () => {
     const history = Array.from({ length: 24 }, (_, i) => i % 2 ? { role: 'bot', content: 'Answer' } : user('Old question'));
-    const response = await post([...history, user('How did you secure it?')], { Origin: origin, 'X-Forwarded-For': '192.0.2.99' });
+    const response = await post([...history, user('How did you secure it?')], { headers: { Origin: origin, 'X-Forwarded-For': '192.0.2.99' } });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ response: 'Generated answer' });
     expect(limits.admit).toHaveBeenCalledWith('192.0.2.1');
@@ -104,33 +101,31 @@ describe('SandeepCloud chat API', () => {
     expect(args.input.at(-1).content[0].text).toBe('How did you secure it?');
     expect(options.retries.strategy).toBe('none');
   });
-  it.each([400, 401, 403])('stops on upstream %i and returns a generic response', async (statusCode) => {
+  it.each(['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'])('routes the request to %s and charges once', async (model) => {
+    expect((await post([user('My projects?')], { model })).status).toBe(200);
+    expect(create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ model }), expect.anything());
+    expect(limits.reserve).toHaveBeenCalledOnce();
+  });
+  it.each([400, 401, 403, 404, 408, 429, 500, 502, 503, 504])('returns a generic response on upstream %i without switching models', async (statusCode) => {
+    const model = 'gemini-3.8-flash';
     create.mockRejectedValue(Object.assign(new Error('private provider error'), { statusCode }));
-    const response = await post([user('My projects?')]);
+    const response = await post([user('My projects?')], { model });
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain('private provider error');
-    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ model }), expect.anything());
+    expect(limits.reserve).toHaveBeenCalledOnce();
   });
-  it.each([404, 408, 429, 500, 502, 503, 504])('falls back on upstream %i and charges each attempt', async (status) => {
-    create.mockRejectedValueOnce(Object.assign(new Error(), { status }));
-    expect((await post([user('My projects?')])).status).toBe(200);
-    expect(create.mock.calls.map(([args]) => args.model)).toEqual(['gemini-4-hydrogen', 'gemini-3.8-flash']);
-    expect(limits.reserve).toHaveBeenCalledTimes(2);
+  it('rejects unsupported model IDs before charging or forwarding the request', async () => {
+    expect((await post([user('My projects?')], { model: 'gemini-4-carbon' })).status).toBe(400);
+    expect(limits.reserve).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
   });
-  it('stops after the configured fallback chain', async () => {
-    create.mockRejectedValue(Object.assign(new Error(), { status: 503 }));
-    expect((await post([user('My projects?')])).status).toBe(503);
-    expect(create.mock.calls.map(([args]) => args.model)).toEqual([
-      'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite',
-    ]);
-  });
-  it('stops before the next model when a daily budget runs out', async () => {
-    limits.reserve.mockResolvedValueOnce(0).mockResolvedValueOnce(120);
-    create.mockRejectedValueOnce(Object.assign(new Error(), { status: 429 }));
+  it('stops before contacting the selected model when a daily budget runs out', async () => {
+    limits.reserve.mockResolvedValueOnce(120);
     const response = await post([user('My projects?')]);
     expect(response.status).toBe(429);
     expect(response.headers.get('Retry-After')).toBe('120');
-    expect(create).toHaveBeenCalledTimes(1);
+    expect(create).not.toHaveBeenCalled();
   });
   it('blocks rate-limited requests and fails closed if Redis is unavailable', async () => {
     limits.admit.mockResolvedValueOnce(false).mockRejectedValueOnce(new Error());
@@ -139,8 +134,8 @@ describe('SandeepCloud chat API', () => {
     expect(create).not.toHaveBeenCalled();
   });
   it('rejects cross-origin requests and missing proxy identity', async () => {
-    expect((await post([user('x')], { Origin: 'https://example.com' })).status).toBe(403);
-    expect((await post([user('x')], { 'X-Real-IP': '' })).status).toBe(503);
+    expect((await post([user('x')], { headers: { Origin: 'https://example.com' } })).status).toBe(403);
+    expect((await post([user('x')], { headers: { 'X-Real-IP': '' } })).status).toBe(503);
     expect(limits.admit).not.toHaveBeenCalled();
   });
   it('rejects invalid methods, malformed or oversized bodies and invalid turns', async () => {

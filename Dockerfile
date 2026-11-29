@@ -28,7 +28,7 @@ ENV NODE_ENV=production
 COPY --from=api-deps /app/node_modules ./node_modules
 COPY package.json ./
 COPY server/*.js server/package.json ./server/
-COPY src/data/skills.js src/data/projects.js src/data/chatLimits.js ./src/data/
+COPY src/data/skills.js src/data/projects.js src/data/chatLimits.js src/data/chatModels.js ./src/data/
 USER node
 EXPOSE 3001
 CMD ["node", "server/index.js"]

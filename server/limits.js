@@ -12,7 +12,7 @@ const minuteWindow = `
   return 1
 `;
 
-// Charge both counters before each provider attempt, including fallbacks.
+// Charge both counters before contacting the provider.
 const dailyBudget = `
   local now = tonumber(redis.call('TIME')[1])
   local day = math.floor(now / 86400)
