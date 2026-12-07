@@ -750,10 +750,11 @@ body {
   inset: 0;
   background: linear-gradient(90deg, #01050e, #030a1a 65%, #01040c);
   opacity: 0;
-  transition: opacity 300ms ease-out;
 }
 
-.hero-media:has(.hero-video--ready)::before {
+/* The poster is the clip's first frame, so the video's backdrop and the
+   poster show together from the first paint (the poster is the hero's LCP). */
+.hero-media:has(.hero-video)::before {
   opacity: 1;
 }
 
@@ -774,12 +775,6 @@ body {
     linear-gradient(90deg, transparent, #000 45%, #000 98%, transparent),
     linear-gradient(180deg, transparent, #000 1%, #000 97%, transparent);
   mask-composite: intersect;
-  opacity: 0;
-  transition: opacity 300ms ease-out;
-}
-
-.hero-video--ready {
-  opacity: 1;
 }
 
 /* Base backdrop — layered gradients, zero bytes over the wire. */
@@ -817,12 +812,6 @@ body {
 .hero-portrait--static {
   perspective: none;
   will-change: auto;
-  opacity: 1;
-  transition: opacity 300ms ease-out;
-}
-
-.hero-portrait--hidden {
-  opacity: 0;
 }
 
 /* Height-bound on a wide screen (the crop lands at the shoulders), but never

@@ -89,18 +89,18 @@ describe('Hero media', () => {
     expect(container.querySelector('video')).toBeInTheDocument()
   })
 
-  it('keeps the portrait visible until video playback starts', () => {
+  it('shows the poster from the first paint and skips the portrait on desktop', () => {
+    // The poster must be the LCP: revealing the video only once it played
+    // made the MP4 the LCP element instead.
     const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
     const video = container.querySelector('video')
-    const portrait = container.querySelector('.hero-portrait')
 
-    expect(video).not.toHaveClass('hero-video--ready')
-    expect(portrait).not.toHaveClass('hero-portrait--hidden')
+    expect(video).toHaveClass('hero-video')
+    expect(video.className).toBe('hero-video')
+    expect(container.querySelector('.hero-portrait')).not.toBeInTheDocument()
 
     fireEvent.playing(video)
-
-    expect(video).toHaveClass('hero-video--ready')
-    expect(portrait).toHaveClass('hero-portrait--hidden')
+    expect(container.querySelector('.hero-portrait')).not.toBeInTheDocument()
   })
 
   it('falls back to the portrait when the video cannot load', () => {

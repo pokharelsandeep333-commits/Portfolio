@@ -41,6 +41,8 @@ FROM nginx:1.31-alpine@sha256:713fc2ebfd92e8217db451477182ee91944b123d2b1ee9fd5a
 # nothing in this image uses it, and the compose healthcheck uses busybox wget.
 RUN apk upgrade --no-cache \
  && apk del --no-cache curl
+# Cache headers (a year for hashed bundles, revalidate the HTML) and the branded 404
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 # Copy your compiled Vite files from Stage 1 into Nginx's serving directory
 COPY --from=builder /app/dist /usr/share/nginx/html
 # Document the port Nginx runs on
