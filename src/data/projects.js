@@ -144,7 +144,7 @@ export const projects = [
       "Packaged the whole app and its data as one PowerShell file with zero dependencies.",
     ],
     stack: ["PowerShell 5.1", "WPF / XAML", "C# COM Interop", "Core Audio API", "WMI / CIM", "Windows Forms"],
-    github: "https://github.com/pokharelsandeep333-commits/DQA-Automation.git",
+    github: "https://github.com/pokharelsandeep333-commits/DQA-Automation",
     demo: null,
     resumeStack: ["PowerShell 5.1", "WPF / XAML", "WMI / CIM", "C# COM Interop"],
     resumeHighlights: [

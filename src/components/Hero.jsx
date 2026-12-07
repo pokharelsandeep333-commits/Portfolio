@@ -15,8 +15,10 @@ export default function Hero({ onToggleTerminal }) {
 
   const isMobile = useMediaQuery(MOBILE_QUERY)
   const [videoFailed, setVideoFailed] = useState(false)
-  const [videoReady, setVideoReady] = useState(false)
   // Motion plays whatever the visitor's reduced-motion setting (Sandeep's call).
+  // Desktop shows the video's poster (its first frame) from the first paint, so
+  // the poster is the Largest Contentful Paint. Revealing the video only once
+  // it played made the 1.6 MB MP4 the LCP element (about 11s on the live site).
   const useVideo = !isMobile && !videoFailed
 
   useLayoutEffect(() => {
@@ -134,37 +136,34 @@ export default function Hero({ onToggleTerminal }) {
         <div className="hero-gradient" />
 
         <div ref={mediaRef} className="hero-media">
-          <div className={`hero-portrait hero-portrait--static${useVideo && videoReady ? ' hero-portrait--hidden' : ''}`}>
-            <img
-              className="hero-layer"
-              src="/hero-portrait.webp"
-              srcSet="/hero-portrait-sm.webp 750w, /hero-portrait.webp 1166w"
-              sizes="(max-width: 767px) 74vw, 42vw"
-              width="1166"
-              height="1400"
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              draggable="false"
-            />
-          </div>
+          {!useVideo && (
+            <div className="hero-portrait hero-portrait--static">
+              <img
+                className="hero-layer"
+                src="/hero-portrait.webp"
+                srcSet="/hero-portrait-sm.webp 750w, /hero-portrait.webp 1166w"
+                sizes="(max-width: 767px) 74vw, 42vw"
+                width="1166"
+                height="1400"
+                alt="Illustrated portrait of Sandeep Pokharel"
+                decoding="async"
+                fetchPriority="high"
+                draggable="false"
+              />
+            </div>
+          )}
 
           {useVideo && (
             <video
               ref={videoRef}
-              className={`hero-video${videoReady ? ' hero-video--ready' : ''}`}
+              className="hero-video"
               autoPlay
               muted
               loop
               playsInline
               preload="metadata"
               poster="/hero-static-lightning-poster.webp"
-              onLoadStart={() => setVideoReady(false)}
-              onPlaying={() => setVideoReady(true)}
-              onError={() => {
-                setVideoReady(false)
-                setVideoFailed(true)
-              }}
+              onError={() => setVideoFailed(true)}
             >
               <source src="/hero-static-lightning.mp4" type="video/mp4" />
             </video>
