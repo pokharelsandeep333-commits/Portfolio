@@ -4,7 +4,7 @@ Date: 2026-07-19
 
 ## Status
 
-Superseded by [ADR-0002](0002-sandeepcloud-chat.md).
+Superseded by [ADR-0002](0002-sandeepcloud-chat.md). The Vercel function and `vercel.json` are removed from this repository (2026-12-19).
 
 ## Context
 
