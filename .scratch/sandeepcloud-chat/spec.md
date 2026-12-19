@@ -1,6 +1,6 @@
 # Run the portfolio chat backend on SandeepCloud
 
-Status: Hosting migration deployed and verified on 2026-11-27. Project-specific retrieval remains a separate evaluation.
+Status: Hosting migration deployed and verified on 2026-11-27. Old Vercel backend retired from the repo on 2026-12-19. Project-specific retrieval remains a separate evaluation.
 
 SandeepCloud will receive each chat request, select public portfolio facts, enforce usage limits, and call Google's Gemini API. The visitor will use the portfolio's existing HTTPS hostname. Google will perform model inference. The Gemini Docs MCP and development skill are tools for Codex and do not belong in the deployed containers.
 
@@ -29,4 +29,4 @@ SandeepCloud will receive each chat request, select public portfolio facts, enfo
 2. Check a named project question, a follow-up that refers to “it,” a comparison, and a question whose answer is absent. Record input/output tokens, latency, and fallback count without logging message contents.
 3. Switch the frontend after the proxy route passes. Confirm in browser network tools that a real chat request uses the portfolio hostname. Keep the previous frontend image available for rollback, accounting for Watchtower's image selection. Retire the old Vercel function and its runtime configuration only after cutover is verified and retirement is approved.
 
-The VM runs the images from portfolio commit `a8a9a3b` with infrastructure from `849e6ad`. Both containers passed readiness checks. Chrome sent a direct project question and a generated follow-up through the public portfolio hostname and rendered both answers. A controlled stalled-provider check in the released container reached 3.8 Flash after 10 seconds. The old Vercel deployment remains available for rollback.
+The VM runs the images from portfolio commit `a8a9a3b` with infrastructure from `849e6ad`. Both containers passed readiness checks. Chrome sent a direct project question and a generated follow-up through the public portfolio hostname and rendered both answers. A controlled stalled-provider check in the released container reached 3.8 Flash after 10 seconds. The old Vercel deployment stayed available for rollback until 2026-12-19, when `vercel.json` was removed and the Vercel backend was retired from this repository. Rollback now uses the previous commit-tagged images.

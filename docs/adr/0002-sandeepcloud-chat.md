@@ -6,4 +6,6 @@ The portfolio and Molecular Zettelkasten already share a Docker host and HTTPS r
 
 Nginx overwrites the client address on a network shared with the API. The browser posts to the same origin. The API limits message sizes, provider attempts and request duration. Redis outages block chat while Nginx continues serving the site.
 
-The infrastructure repository owns Compose, proxy routing and backup configuration. The portfolio release publishes a web image and an API image, each tagged by commit. Stage the API and its route before switching the frontend. The previous frontend image and Vercel deployment provide a rollback path during cutover.
+The infrastructure repository owns Compose, proxy routing and backup configuration. The portfolio release publishes a web image and an API image, each tagged by commit. Stage the API and its route before switching the frontend. The previous frontend image provided the rollback path during cutover.
+
+Update 2026-12-19: the old Vercel chat backend is retired from this repository. `vercel.json` is removed and there is no Vercel rollback path. Rollback uses the previous commit-tagged images.
