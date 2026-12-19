@@ -1,0 +1,2 @@
+# Store text files with LF in git; Windows checkouts may use CRLF locally without showing as modified.
+* text=auto
