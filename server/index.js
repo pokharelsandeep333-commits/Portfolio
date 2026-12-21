@@ -20,7 +20,7 @@ void redis.connect().catch(() => console.error('Redis connection failed'));
 const app = createApp({
   client: new GoogleGenAI({ apiKey: config.GEMINI_API_KEY }),
   limits: createLimits(redis, config.CHAT_DAILY_PER_IP, config.CHAT_DAILY_TOTAL),
-  origin: production ? 'https://portfolio.sandeeppokharel.com.np' : 'http://localhost:5173',
+  origin: production ? 'https://sandeeppokharel.com.np' : 'http://localhost:5173',
   behindProxy: production,
 });
 const server = app.listen(config.PORT, production ? '0.0.0.0' : '127.0.0.1');

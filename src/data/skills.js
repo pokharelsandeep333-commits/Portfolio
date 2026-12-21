@@ -116,7 +116,7 @@ export const about = {
     email: "contact@sandeeppokharel.com.np",
     linkedin: "https://www.linkedin.com/in/sandeeppokharel333",
     github: "https://github.com/pokharelsandeep333-commits",
-    portfolio: "https://portfolio.sandeeppokharel.com.np/",
+    portfolio: "https://sandeeppokharel.com.np/",
     location: "Madison, South Dakota",
   },
 };

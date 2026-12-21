@@ -6,7 +6,7 @@ import { GoogleGenAI } from '@google/genai';
 import { createApp } from './app.js';
 import { generateReply } from './gemini.js';
 
-const origin = 'https://portfolio.sandeeppokharel.com.np';
+const origin = 'https://sandeeppokharel.com.np';
 const user = (content) => ({ role: 'user', content });
 let server, create, limits, url;
 function post(messages, { headers = {}, model } = {}) {
