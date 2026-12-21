@@ -191,7 +191,7 @@ export const projects = [
     ],
     stack: ["React 19", "Vite 8", "Google Gemini API", "Tailwind CSS", "GSAP", "Redis", "Zod", "Docker", "Nginx"],
     github: "https://github.com/pokharelsandeep333-commits/Portfolio",
-    demo: "https://portfolio.sandeeppokharel.com.np/",
+    demo: "https://sandeeppokharel.com.np/",
     resumeStack: ["React 19", "Vite", "GSAP", "Docker"],
     resumeHighlights: [
       "Designed and deployed an interactive, animated portfolio with GSAP, containerized via multi-stage Docker build.",

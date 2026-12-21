@@ -4,7 +4,7 @@
 
 I study Cyber Operations at Dakota State University and work there as an IT Support Desk Technician. I wrote a tool for the laptops we inspect at the help desk. My own laptop hosts this site.
 
-<h3><a href="https://portfolio.sandeeppokharel.com.np/">View Live Site »</a></h3>
+<h3><a href="https://sandeeppokharel.com.np/">View Live Site »</a></h3>
 
 [![Portfolio CI](https://github.com/pokharelsandeep333-commits/Portfolio/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/pokharelsandeep333-commits/Portfolio/actions/workflows/deploy.yml)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
