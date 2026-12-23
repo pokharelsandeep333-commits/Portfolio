@@ -124,7 +124,7 @@ export const projects = [
       "Limited requests per address, masked client addresses in a 7-day query log, and scheduled encrypted backups every night.",
       "Set up Android through Private DNS and iPhone with a signed configuration profile, then tested that ads are blocked and normal sites open.",
       "Closed the SNI leak with Encrypted Client Hello (ECH) and confirmed in Wireshark that no plaintext DNS packets were sent.",
-      "Opened the server to the public. On Windows, set your DNS to 64.236.186.7 and use the DoH template https://dns.sandeeppokharel.com.np/dns-query to encrypt your own lookups. On Linux with systemd-resolved, set DNS=64.236.186.7#dns.sandeeppokharel.com.np and DNSOverTLS=yes. On Android, set Private DNS to dns.sandeeppokharel.com.np.",
+      "Opened the server to the public: set your DNS to 64.236.186.7 and use the DoH template https://dns.sandeeppokharel.com.np/dns-query to encrypt your own lookups.",
     ],
     stack: ["Microsoft Azure", "Terraform", "Docker", "AdGuard Home", "Nginx", "DNS-over-HTTPS (DoH)", "DNS-over-TLS (DoT)", "Tailscale", "Cloudflare", "Let's Encrypt", "Wireshark"],
     github: null,
