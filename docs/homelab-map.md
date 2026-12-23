@@ -32,9 +32,9 @@ The map omits private IPv4/IPv6 addresses, tailnet names, management endpoints, 
 
 The four routes are deliberately selected explanations rather than an exhaustive network inventory. Services inside the host box share physical hardware. Native Windows events originate at the Windows host, not a fictional Jellyfin Wazuh agent. Wazuh supplies security monitoring; Beszel supplies resource history. Kuma shares the host's outage risk. R2 is the off-device VM backup.
 
-GuardDuty, AWS Config, Authentik, Semaphore, Velociraptor, GPU acceleration, full reboot recovery, and full homelab backup coverage are not presented as completed features. The retired Ad-Blocker is not shown as running.
+GuardDuty, AWS Config, Authentik, Semaphore, Velociraptor, GPU acceleration, full reboot recovery, and full homelab backup coverage are not presented as completed features. The Ad-Blocker (Private Encrypted DNS Server) runs on an Azure VM, outside the homelab, so it is not on the map.
 
-The SandeepCloud, Home SOC and RAG project copy (web and resume) was refreshed on 2026-11-27 to match the move off EC2. The Private Encrypted DNS Server entry still describes its EC2 deployment. When refreshing project descriptions, verify them against their owning projects and update both web and resume variants together.
+The SandeepCloud, Home SOC and RAG project copy (web and resume) was refreshed on 2026-11-27 to match the move off EC2. The Private Encrypted DNS Server entry was updated on 2026-12-23 for its rebuild on Azure (`SandeepCloud-IAC/envs/azure-adblocker`). When refreshing project descriptions, verify them against their owning projects and update both web and resume variants together.
 
 ## Motion and phone layout
 
