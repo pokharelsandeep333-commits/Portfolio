@@ -23,7 +23,7 @@ export const projects = [
     ],
     stack: ["Hyper-V", "Docker Compose", "Nextcloud", "MariaDB", "Nginx", "Cloudflare Tunnel", "Cloudflare CDN", "Let's Encrypt → Origin Certificate", "Ubuntu 24.04", "UFW", "restic", "AWS EC2"],
     github: null,
-    demo: "https://sandeeppokharel.com.np/",
+    demo: "https://drive.sandeeppokharel.com.np/",
     resumeStack: ["Hyper-V", "Docker Compose", "Nextcloud", "Cloudflare Tunnel"],
     resumeDescription: "Built and operate a self-hosted Nextcloud file server on my homelab, replacing third-party cloud storage with infrastructure I fully control.",
     resumeHighlights: [

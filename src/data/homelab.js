@@ -42,7 +42,7 @@ export const labNodes = {
     description: 'My self-hosted cloud drive keeps files in sync between my laptop and phone. Nextcloud runs with MariaDB and Redis behind Nginx.',
     decision: 'I manage the storage and user accounts myself. Database dumps and files are included in the VM backup workflow.',
     facts: ['Public HTTPS arrives through the Cloudflare Tunnel.', 'The app and its data moved from EC2 to the Hyper-V VM.'],
-    links: [{ label: 'Visit SandeepCloud', href: 'https://sandeeppokharel.com.np/' }],
+    links: [{ label: 'Visit SandeepCloud', href: 'https://drive.sandeeppokharel.com.np/' }],
   },
   portfolio: {
     name: 'Portfolio', caption: 'The site you are on', icon: 'code', location: 'SandeepCloud VM / Docker',
