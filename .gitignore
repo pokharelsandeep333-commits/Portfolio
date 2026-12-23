@@ -26,7 +26,7 @@ dist-ssr
 *.sw?
 
 # AI agent context: local only, never committed. Unanchored so the same
-# files in subfolders (promo/, server/) are ignored too.
+# files in subfolders (such as server/) are ignored too.
 .agents/
 .claude/
 .codex/
@@ -41,15 +41,3 @@ GEMINI.md
 .cursorrules
 /DESIGN.md
 /PRODUCT.md
-# HyperFrames promo (promo/): keep media, captures and build output out of git.
-# The media provenance ledger stays tracked so licenses remain provable.
-promo/node_modules/
-promo/assets/
-promo/capture/
-promo/snapshots/
-promo/renders/
-promo/.hyperframes/
-promo/.thumbnails/
-promo/.waveform-cache/
-promo/.media/*
-!promo/.media/manifest.jsonl
