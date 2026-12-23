@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { projects } from '../data/projects'
 
 const GitHubIcon = () => (
@@ -14,128 +13,6 @@ const ExternalIcon = () => (
     <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
   </svg>
 )
-
-const Chevron = () => (
-  <svg className="project-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 6l4 4 4-4" />
-  </svg>
-)
-
-const LEAD_HIGHLIGHTS = 3
-const featured = projects.filter((p) => p.featured)
-const compact = projects.filter((p) => !p.featured)
-
-// Opening a project changes the page height, so triggers below it must re-measure.
-const refreshTriggers = () => ScrollTrigger.refresh()
-
-function StatusBadge({ project }) {
-  return (
-    <span className={`badge ${project.badge}`}>
-      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-      {project.status}
-    </span>
-  )
-}
-
-function ProjectLinks({ project }) {
-  const className = 'flex items-center gap-1.5 text-white/60 hover:text-dsuGold transition-colors text-sm font-inter'
-  return (
-    <>
-      {project.github && (
-        <a href={project.github} target="_blank" rel="noopener noreferrer" className={className} aria-label={`${project.title} on GitHub`}>
-          <GitHubIcon />
-          GitHub
-        </a>
-      )}
-      {project.demo && (
-        <a href={project.demo} target="_blank" rel="noopener noreferrer" className={className} aria-label={`${project.title} live demo`}>
-          <ExternalIcon />
-          Demo
-        </a>
-      )}
-    </>
-  )
-}
-
-function Highlights({ items }) {
-  return (
-    <ul className="space-y-2.5">
-      {items.map((point) => (
-        <li key={point} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed">
-          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
-          {point}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function Stack({ items }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {items.map((s) => (
-        <span key={s} className="tech-chip">{s}</span>
-      ))}
-    </div>
-  )
-}
-
-function FeaturedProject({ project }) {
-  return (
-    <article className="glass-card project-card p-6 sm:p-8" aria-label={`Project: ${project.title}`}>
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 mb-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h3 className="font-outfit font-bold text-white text-xl">{project.title}</h3>
-          <StatusBadge project={project} />
-        </div>
-        <div className="flex items-center gap-4 flex-shrink-0">
-          <ProjectLinks project={project} />
-        </div>
-      </div>
-
-      <p className="font-inter text-white/80 leading-relaxed mb-5">{project.summary}</p>
-      <Highlights items={project.highlights.slice(0, LEAD_HIGHLIGHTS)} />
-
-      <details className="project-details mt-4" onToggle={refreshTriggers}>
-        <summary className="project-toggle" aria-label={`More details about ${project.title}`}>
-          <span className="project-toggle-closed">More details</span>
-          <span className="project-toggle-open">Fewer details</span>
-          <Chevron />
-        </summary>
-        <div className="space-y-5 pt-3">
-          <p className="font-inter text-white/60 leading-relaxed text-sm">{project.description}</p>
-          <Highlights items={project.highlights.slice(LEAD_HIGHLIGHTS)} />
-          <Stack items={project.stack} />
-        </div>
-      </details>
-    </article>
-  )
-}
-
-function CompactProject({ project }) {
-  return (
-    <article className="project-row" aria-label={`Project: ${project.title}`}>
-      <details className="project-details" onToggle={refreshTriggers}>
-        <summary className="project-row-toggle">
-          <div className="min-w-0">
-            <h3 className="font-outfit font-semibold text-white">{project.title}</h3>
-            <p className="font-inter text-white/60 text-sm leading-relaxed mt-1">{project.summary}</p>
-          </div>
-          <Chevron />
-        </summary>
-        <div className="space-y-5 px-5 sm:px-6 pb-6">
-          <div className="flex flex-wrap items-center gap-4">
-            <StatusBadge project={project} />
-            <ProjectLinks project={project} />
-          </div>
-          <p className="font-inter text-white/60 leading-relaxed text-sm">{project.description}</p>
-          <Highlights items={project.highlights} />
-          <Stack items={project.stack} />
-        </div>
-      </details>
-    </article>
-  )
-}
 
 export default function Projects() {
   const sectionRef = useRef(null)
@@ -185,10 +62,76 @@ export default function Projects() {
         </div>
 
         <div ref={cardsRef} className="space-y-6">
-          {featured.map((p) => <FeaturedProject key={p.title} project={p} />)}
-          <div className="glass-card project-list">
-            {compact.map((p) => <CompactProject key={p.title} project={p} />)}
-          </div>
+          {projects.map((p) => (
+            <article
+              key={p.title}
+              className="glass-card project-card p-6 sm:p-8"
+              aria-label={`Project: ${p.title}`}
+            >
+              {/* Top row */}
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
+                    <h3 className="font-outfit font-bold text-white text-xl">{p.title}</h3>
+                    <span className={`badge ${p.badge}`}>
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      {p.status}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 flex-shrink-0">
+                  {p.github && p.github !== '#' && (
+                    <a
+                      href={p.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-white/45 hover:text-dsuGold transition-colors text-sm font-inter"
+                      aria-label={`${p.title} on GitHub`}
+                    >
+                      <GitHubIcon />
+                      GitHub
+                    </a>
+                  )}
+                  {p.demo && p.demo !== '#' && (
+                    <a
+                      href={p.demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-white/45 hover:text-dsuGold transition-colors text-sm font-inter"
+                      aria-label={`${p.title} live demo`}
+                    >
+                      <ExternalIcon />
+                      Demo
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              {/* Description or highlights */}
+              {p.description && (
+                <p className="font-inter text-white/60 leading-relaxed text-sm mb-5">{p.description}</p>
+              )}
+
+              {p.highlights && (
+                <ul className="space-y-2.5 mb-6">
+                  {p.highlights.map((point, i) => (
+                    <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed">
+                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Tech stack */}
+              <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+                {p.stack.map((s) => (
+                  <span key={s} className="tech-chip">{s}</span>
+                ))}
+              </div>
+
+            </article>
+          ))}
         </div>
       </div>
     </section>
