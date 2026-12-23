@@ -45,6 +45,15 @@ export default function App() {
     return () => document.body.removeEventListener('scroll', handleScroll)
   }, [])
 
+  // <body> is the scroller, but GSAP treats it as the viewport: every refresh
+  // (a window resize included) also scrolls the clipped <html>, which pushes
+  // the whole page out of view. Put <html> back after each refresh.
+  useEffect(() => {
+    const resetRoot = () => document.documentElement.scrollTo({ top: 0, behavior: 'instant' })
+    ScrollTrigger.addEventListener('refresh', resetRoot)
+    return () => ScrollTrigger.removeEventListener('refresh', resetRoot)
+  }, [])
+
   const openResume  = useCallback(() => setIsResumeOpen(true),  [])
   const closeResume = useCallback(() => setIsResumeOpen(false), [])
 

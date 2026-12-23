@@ -1,4 +1,4 @@
-Status: resolved
+Status: resolved. The `promo/` project was removed from the repo on 2026-12-23 at Sandeep's request; git history before that date keeps it.
 
 ## Problem Statement
 
