@@ -40,6 +40,19 @@ describe('Homelab map', () => {
     expect(screen.getByRole('button', { name: 'Pause flow' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('starts phones on the chosen route and offers every service', () => {
+    const { container } = render(<HomelabMap />)
+    const topology = container.querySelector('.lab-topology')
+    const shown = () => container.querySelectorAll('.lab-node-wrap--shown').length
+    expect(topology).toHaveAttribute('data-services', 'route')
+    expect(shown()).toBe(labRoutes[0].nodes.length)
+    fireEvent.click(screen.getByRole('button', { name: 'Backups', exact: true }))
+    expect(shown()).toBe(labRoutes.find(route => route.id === 'backups').nodes.length)
+    fireEvent.click(screen.getByRole('button', { name: `Show all ${Object.keys(labNodes).length} services` }))
+    expect(topology).toHaveAttribute('data-services', 'all')
+    expect(screen.getByRole('button', { name: 'Show this route only' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('updates connections when inline details move nodes without a resize', async () => {
     // Model a stacked layout with equal-height inspectors. All observed sizes
     // stay fixed; moving the inspector changes only the Windows button's y.

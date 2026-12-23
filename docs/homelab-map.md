@@ -36,6 +36,10 @@ GuardDuty, AWS Config, Authentik, Semaphore, Velociraptor, GPU acceleration, ful
 
 The SandeepCloud, Home SOC and RAG project copy (web and resume) was refreshed on 2026-11-27 to match the move off EC2. The Private Encrypted DNS Server entry still describes its EC2 deployment. When refreshing project descriptions, verify them against their owning projects and update both web and resume variants together.
 
+## Motion and phone layout
+
+The first route draws itself once the map is on screen, and each newly chosen route draws edge by edge. Pausing the flow shows the lines already drawn. In the narrow layout (container at or below 540px) the map lists only the services on the chosen route plus the open one; "Show all services" reveals the rest.
+
 ## Verification
 
 Tests cover every selectable service, route selection, the flow pause control, and absence of private address/management URLs in the public data. Browser checks cover responsive layouts, directional geometry, service inspector updates, keyboard interaction, chat-width reflow, and console errors. Print CSS explicitly excludes the map, and the pre-existing resume subtree/content is unchanged.
