@@ -6,6 +6,7 @@ export default function Experience() {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const timelineRef = useRef(null)
+  const lineRef = useRef(null)
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -18,7 +19,7 @@ export default function Experience() {
         }
       )
       gsap.fromTo(
-        timelineRef.current.children,
+        timelineRef.current.querySelectorAll('[data-timeline-entry]'),
         { y: 35, opacity: 0 },
         {
           y: 0, opacity: 1,
@@ -28,6 +29,27 @@ export default function Experience() {
           scrollTrigger: { trigger: timelineRef.current, start: 'top 80%', once: true },
         }
       )
+
+      // The gold line follows the reader: its tip stays at 60% of the viewport,
+      // and each dot lights up as the tip reaches it.
+      gsap.fromTo(
+        lineRef.current,
+        { scaleY: 0 },
+        {
+          scaleY: 1, ease: 'none',
+          scrollTrigger: { trigger: timelineRef.current, start: 'top 60%', end: 'bottom 60%', scrub: true },
+        }
+      )
+      timelineRef.current.querySelectorAll('[data-timeline-dot]').forEach((dot) => {
+        gsap.fromTo(
+          dot,
+          { opacity: 0.35, scale: 0.85 },
+          {
+            opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out',
+            scrollTrigger: { trigger: dot, start: 'center 60%', toggleActions: 'play none none reverse' },
+          }
+        )
+      })
     }, sectionRef)
 
     return () => ctx.revert()
@@ -53,12 +75,13 @@ export default function Experience() {
 
         {/* Timeline */}
         <div ref={timelineRef} className="relative space-y-0">
-          {/* Vertical line */}
+          {/* Vertical line: faint track, with the gold line filling it on scroll */}
           <div
-            className="absolute left-[15px] top-2 bottom-2 w-px pointer-events-none"
-            style={{ background: 'linear-gradient(to bottom, #FFC72C55, #FFC72C22, transparent)' }}
+            className="absolute left-[14px] top-2 bottom-2 w-0.5 rounded-full bg-dsuGold/15 pointer-events-none"
             aria-hidden="true"
-          />
+          >
+            <div ref={lineRef} className="h-full w-full origin-top rounded-full bg-dsuGold" />
+          </div>
 
           {/* Work experience entries */}
           {experience.map((job, i) => (
@@ -107,9 +130,11 @@ export default function Experience() {
 // ─── Reusable timeline entry ──────────────────────────────────────────────────
 function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isLast }) {
   return (
-    <div className={`relative pl-10 ${isLast ? 'pb-0' : 'pb-10'}`}>
-      {/* Dot */}
+    <div data-timeline-entry className={`relative pl-10 ${isLast ? 'pb-0' : 'pb-10'}`}>
+      {/* Dot: the opaque backing keeps the line from showing through */}
+      <div className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full bg-[#071222]" aria-hidden="true" />
       <div
+        data-timeline-dot
         className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full border-2 flex items-center justify-center flex-shrink-0"
         style={{
           borderColor: '#FFC72C',

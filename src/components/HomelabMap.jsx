@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { homelab, labDelivery, labGroups, labNodes, labRoutes } from '../data/homelab'
 import './HomelabMap.css'
 
@@ -46,7 +47,7 @@ function ServiceNode({ nodeId, selected, highlighted, onSelect, register, instan
   const node = labNodes[nodeId]
   const active = selected === nodeId
   return (
-    <div className={`lab-node-wrap ${prominent ? 'lab-node-wrap--prominent' : ''}`}>
+    <div className={`lab-node-wrap ${prominent ? 'lab-node-wrap--prominent' : ''} ${highlighted || active ? 'lab-node-wrap--shown' : ''}`}>
       <button
         type="button"
         ref={element => register(nodeId, element)}
@@ -141,8 +142,9 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
 
   return (
     <svg className="lab-flow-lines" aria-hidden="true">
-      <defs><marker id={`${instanceId}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" strokeWidth="1.5" /></marker></defs>
-      {paths.map(path => <g key={`${route.id}-${path.id}`}><path className="lab-flow-track" d={path.d} markerEnd={`url(#${instanceId}-arrow)`} /><path className="lab-flow-tracer" d={path.d} /></g>)}
+      <defs><marker id={`${instanceId}-arrow`} viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="currentColor" strokeWidth="1.5" /></marker></defs>
+      {/* The track draws edge by edge; the tracer and arrowhead follow once its edge is drawn. */}
+      {paths.map((path, i) => <g key={`${route.id}-${path.id}`} style={{ '--lab-edge': i }}><path className="lab-flow-track" pathLength="1" d={path.d} /><g className="lab-flow-live"><path className="lab-flow-tracer" d={path.d} markerEnd={`url(#${instanceId}-arrow)`} /></g></g>)}
     </svg>
   )
 }
@@ -152,6 +154,9 @@ export default function HomelabMap() {
   const [selected, setSelected] = useState('vm')
   const [motion, setMotion] = useState(true)
   const [inView, setInView] = useState(false)
+  const [showAll, setShowAll] = useState(false) // Phones only: see HomelabMap.css
+  // The first route waits until the map itself is on screen, then draws once.
+  const [mapSeen, setMapSeen] = useState(typeof IntersectionObserver === 'undefined')
   const sectionRef = useRef(null)
   const topologyRef = useRef(null)
   const nodesRef = useRef({})
@@ -164,6 +169,25 @@ export default function HomelabMap() {
     observer.observe(sectionRef.current)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setMapSeen(true)
+      observer.disconnect()
+    }, { root: document.body, rootMargin: '0px 0px -35% 0px' })
+    observer.observe(topologyRef.current)
+    return () => observer.disconnect()
+  }, [])
+
+  // Changing what the map lists changes its height, which moves every section
+  // below it. Remeasure so their scroll triggers don't fire late.
+  const measuredRef = useRef(false)
+  useEffect(() => {
+    if (measuredRef.current) ScrollTrigger.refresh()
+    measuredRef.current = true
+  }, [routeId, selected, showAll])
 
   const register = (id, node) => { nodesRef.current[id] = node }
   const selectRoute = (id) => {
@@ -181,7 +205,7 @@ export default function HomelabMap() {
           <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
         </header>
 
-        <div className="lab-explorer" style={{ '--lab-route': route.color }} data-motion={motion && inView ? 'running' : 'paused'}>
+        <div className="lab-explorer" style={{ '--lab-route': route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>
           <div className="lab-toolbar">
             <div className="lab-route-controls" role="group" aria-label="Trace an infrastructure route">
               {labRoutes.map(item => <button key={item.id} type="button" aria-pressed={routeId === item.id} onClick={() => selectRoute(item.id)}><LabIcon name={item.icon} size={17} />{item.label}</button>)}
@@ -196,7 +220,10 @@ export default function HomelabMap() {
 
           <div className="lab-workspace">
             <div>
-              <div className="lab-topology" ref={topologyRef}>
+              <button type="button" className="lab-show-all" aria-expanded={showAll} aria-controls={`${instanceId}-topology`} onClick={() => setShowAll(value => !value)}>
+                {showAll ? 'Show this route only' : `Show all ${Object.keys(labNodes).length} services`}
+              </button>
+              <div id={`${instanceId}-topology`} className="lab-topology" data-services={showAll ? 'all' : 'route'} ref={topologyRef}>
                 <FlowLines topologyRef={topologyRef} nodesRef={nodesRef} route={route} selected={selected} instanceId={instanceId} />
                 <div className="lab-ingress">{renderNode('cloudflare', true)}{renderNode('tailscale', true)}</div>
                 <div className="lab-host">
