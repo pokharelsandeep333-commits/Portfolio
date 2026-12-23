@@ -20,6 +20,8 @@ const GREETING_TEXT =
   "Hi, I'm Digital Sandeep, an AI version of Sandeep. Ask me anything about my work, projects, or experience.";
 const makeGreeting = () => [{ role: 'bot', content: GREETING_TEXT }];
 
+const modelLabel = (id) => CHAT_MODELS.find((option) => option.id === id)?.label ?? 'another model';
+
 const Terminal = ({ isOpen, onClose }) => {
   const [messages, setMessages] = useState(() => {
     try {
@@ -30,7 +32,8 @@ const Terminal = ({ isOpen, onClose }) => {
           // Migrate legacy cached messages to the new schema to prevent Zod API validation errors
           return parsed.map(msg => ({
             role: msg.role || (msg.isBot ? 'bot' : 'user'),
-            content: msg.content || msg.text || ''
+            content: msg.content || msg.text || '',
+            ...(msg.note && { note: msg.note }),
           }));
         }
       }
@@ -125,7 +128,9 @@ const Terminal = ({ isOpen, onClose }) => {
       const reply = response.status === 503
         ? 'Couldn’t get a reply. Try again or choose another model.'
         : data.response || data.error || 'Error';
-      setMessages(prev => [...prev, { role: 'bot', content: reply }]);
+      // The server names the model only when it had to switch from the chosen one.
+      const note = data.model && `${modelLabel(model)} was busy, so ${modelLabel(data.model)} answered.`;
+      setMessages(prev => [...prev, { role: 'bot', content: reply, ...(note && { note }) }]);
     } catch {
       setMessages(prev => [...prev, { role: 'bot', content: 'Network Error' }]);
     } finally {
@@ -200,6 +205,9 @@ const Terminal = ({ isOpen, onClose }) => {
                 <div className="[&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 [&_a]:text-[#FFC72C] [&_a]:underline">
                   <ReactMarkdown>{msg.content}</ReactMarkdown>
                 </div>
+              )}
+              {msg.note && (
+                <p className="mt-2 border-t border-white/10 pt-2 text-xs text-[#e6f1ff]/70">{msg.note}</p>
               )}
             </div>
           </div>

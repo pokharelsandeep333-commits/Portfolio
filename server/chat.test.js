@@ -4,7 +4,8 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { GoogleGenAI } from '@google/genai';
 import { createApp } from './app.js';
-import { generateReply } from './gemini.js';
+import { BACKUP_ORDER, generateReply } from './gemini.js';
+import { CHAT_MODELS } from '../src/data/chatModels.js';
 
 const origin = 'https://sandeeppokharel.com.np';
 const user = (content) => ({ role: 'user', content });
@@ -54,16 +55,43 @@ describe('SandeepCloud chat API', () => {
       await new Promise((resolve) => provider.close(resolve));
     }
   });
-  it('stops when the selected model leaves its promise pending past the deadline', async () => {
+  it('reads a real SDK 503 as busy', async () => {
+    const provider = createServer(async (req, res) => {
+      let body = '';
+      for await (const chunk of req) body += chunk;
+      const busy = JSON.parse(body).model === 'gemini-4-hydrogen';
+      res.writeHead(busy ? 503 : 200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(busy
+        ? { error: { code: 503, message: 'The model is overloaded.', status: 'UNAVAILABLE' } }
+        : { id: 'local-test', object: 'interaction', status: 'completed', steps: [{ type: 'model_output', content: [{ type: 'text', text: 'Backup reply' }] }] }));
+    }).listen(0, '127.0.0.1');
+    await once(provider, 'listening');
+    try {
+      const client = new GoogleGenAI({ apiKey: 'fixture', httpOptions: { baseUrl: `http://127.0.0.1:${provider.address().port}` } });
+      expect(await generateReply(client, 'gemini-4-hydrogen', [user('What did you build?')], AbortSignal.timeout(4000), () => 0))
+        .toEqual({ response: 'Backup reply', model: 'gemini-3.5-flash-lite' });
+    } finally {
+      await new Promise((resolve) => provider.close(resolve));
+    }
+  });
+  it('moves to another model when the selected one hangs, and stops at the request deadline', async () => {
     vi.useFakeTimers();
     try {
-      create.mockImplementationOnce(() => new Promise(() => {}));
-      const result = generateReply({ interactions: { create } }, 'gemini-3.6-flash', [user('Projects?')], new AbortController().signal, () => 0);
-      const rejected = expect(result).rejects.toThrow('Attempt timed out');
-      await vi.advanceTimersByTimeAsync(10_001);
-      await rejected;
-      expect(create).toHaveBeenCalledOnce();
+      const hang = () => new Promise(() => {});
+      const ask = (signal) => generateReply({ interactions: { create } }, 'gemini-3.6-flash', [user('Projects?')], signal, () => 0);
+      create.mockImplementationOnce(hang);
+      const answered = ask(new AbortController().signal);
+      await vi.advanceTimersByTimeAsync(7_001);
+      expect(await answered).toEqual({ response: 'Generated answer', model: 'gemini-3.5-flash-lite' });
       expect(create.mock.calls[0][1].signal.aborted).toBe(true);
+
+      create.mockReset().mockImplementation(hang);
+      const request = new AbortController();
+      setTimeout(() => request.abort(new Error('Request deadline')), 12_000);
+      const rejected = expect(ask(request.signal)).rejects.toThrow('Request deadline');
+      await vi.advanceTimersByTimeAsync(12_001);
+      await rejected;
+      expect(create).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }
@@ -106,14 +134,31 @@ describe('SandeepCloud chat API', () => {
     expect(create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ model }), expect.anything());
     expect(limits.reserve).toHaveBeenCalledOnce();
   });
-  it.each([400, 401, 403, 404, 408, 429, 500, 502, 503, 504])('returns a generic response on upstream %i without switching models', async (statusCode) => {
-    const model = 'gemini-3.8-flash';
-    create.mockRejectedValue(Object.assign(new Error('private provider error'), { statusCode }));
-    const response = await post([user('My projects?')], { model });
+  it.each([408, 429, 500, 502, 503, 504, 529])('switches models on upstream %i, names the one that answered and charges once', async (statusCode) => {
+    create.mockRejectedValueOnce(Object.assign(new Error('busy'), { statusCode }));
+    const response = await post([user('My projects?')], { model: 'gemini-3.8-flash' });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ response: 'Generated answer', model: 'gemini-3.5-flash-lite' });
+    expect(create.mock.calls.map(([args]) => args.model)).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
+    expect(limits.reserve).toHaveBeenCalledOnce();
+  });
+  it('tries every model once, then returns a generic response', async () => {
+    create.mockRejectedValue(Object.assign(new Error('private provider error'), { statusCode: 503 }));
+    const response = await post([user('My projects?')]);
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain('private provider error');
-    expect(create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ model }), expect.anything());
+    const tried = create.mock.calls.map(([args]) => args.model);
+    expect(tried[0]).toBe('gemini-4-hydrogen');
+    expect(tried.toSorted()).toEqual(CHAT_MODELS.map(({ id }) => id).toSorted());
+    expect(BACKUP_ORDER.toSorted()).toEqual(tried.toSorted());
     expect(limits.reserve).toHaveBeenCalledOnce();
+  });
+  it.each([400, 401, 403, 404])('returns a generic response on upstream %i without switching models', async (statusCode) => {
+    create.mockRejectedValue(Object.assign(new Error('private provider error'), { statusCode }));
+    const response = await post([user('My projects?')]);
+    expect(response.status).toBe(503);
+    expect(await response.text()).not.toContain('private provider error');
+    expect(create).toHaveBeenCalledOnce();
   });
   it('rejects unsupported model IDs before charging or forwarding the request', async () => {
     expect((await post([user('My projects?')], { model: 'gemini-4-carbon' })).status).toBe(400);

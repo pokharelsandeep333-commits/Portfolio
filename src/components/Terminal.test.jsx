@@ -72,6 +72,25 @@ describe('Terminal UI', () => {
     expect(requests[1].messages).toContainEqual({ role: 'user', content: 'What have you built with AWS?' });
   });
 
+  it('names the model that answered after a switch, keeps the note on reload and never sends it', async () => {
+    globalThis.fetch.mockResolvedValueOnce({ status: 200, json: async () => ({ response: 'Backup reply', model: 'gemini-3.5-flash-lite' }) });
+    const note = 'Gemini 4 Hydrogen was busy, so Gemini 3.5 Flash-Lite answered.';
+    const { unmount } = render(<Terminal isOpen={true} />);
+    fireEvent.click(screen.getByRole('button', { name: 'What have you built with AWS?' }));
+    await screen.findByText(note);
+    unmount();
+
+    render(<Terminal isOpen={true} />);
+    expect(screen.getByText(note)).toBeInTheDocument();
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: 'Next question' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await screen.findByText('Hello');
+    expect(JSON.parse(globalThis.fetch.mock.calls[1][1].body).messages)
+      .toContainEqual({ role: 'bot', content: 'Backup reply' });
+    expect(screen.getAllByText(/was busy, so/)).toHaveLength(1);
+  });
+
   it('keeps a long transcript visible and sends only recent, size-limited messages', async () => {
     const transcript = Array.from({ length: 54 }, (_, i) => ({
       role: i % 2 ? 'bot' : 'user', content: `Stored message ${i}`,
