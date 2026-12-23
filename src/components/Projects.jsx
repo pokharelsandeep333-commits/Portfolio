@@ -115,7 +115,7 @@ export default function Projects() {
               {p.highlights && (
                 <ul className="space-y-2.5 mb-6">
                   {p.highlights.map((point, i) => (
-                    <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed">
+                    <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed [overflow-wrap:anywhere]">
                       <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
                       {point}
                     </li>
