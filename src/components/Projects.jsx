@@ -14,6 +14,27 @@ const ExternalIcon = () => (
   </svg>
 )
 
+// A highlight that names the demo's own address shows it as a link
+function Highlight({ text, demo }) {
+  const host = demo && new URL(demo).host
+  const at = host ? text.indexOf(host) : -1
+  if (at === -1) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <a
+        href={demo}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-dsuGold no-underline hover:text-white transition-colors"
+      >
+        {host}
+      </a>
+      {text.slice(at + host.length)}
+    </>
+  )
+}
+
 export default function Projects() {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
@@ -117,7 +138,7 @@ export default function Projects() {
                   {p.highlights.map((point, i) => (
                     <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed [overflow-wrap:anywhere]">
                       <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
-                      {point}
+                      <span><Highlight text={point} demo={p.demo} /></span>
                     </li>
                   ))}
                 </ul>
