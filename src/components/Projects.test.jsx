@@ -9,11 +9,18 @@ describe('Projects', () => {
     for (const project of projects) {
       const card = screen.getByRole('article', { name: `Project: ${project.title}` })
       for (const text of [project.description, ...project.highlights]) {
-        expect(within(card).getByText(text)).toBeVisible()
+        expect(within(card).getByText((_, el) => el.matches('p, li') && el.textContent === text)).toBeVisible()
       }
-      expect([...card.querySelectorAll('a')].map((a) => a.getAttribute('href')))
+      expect([...card.querySelectorAll('a[aria-label]')].map((a) => a.getAttribute('href')))
         .toEqual([project.github, project.demo].filter(Boolean))
     }
+  })
+
+  it('links the DNS server address inside its last highlight', () => {
+    render(<Projects />)
+    const link = screen.getByRole('link', { name: 'dns.sandeeppokharel.com.np' })
+    expect(link).toHaveAttribute('href', 'https://dns.sandeeppokharel.com.np/')
+    expect(link.closest('li')).toHaveTextContent('Anyone can use it for free: open dns.sandeeppokharel.com.np, pick your device')
   })
 
   it('links SandeepCloud to its own address, not the portfolio', () => {
