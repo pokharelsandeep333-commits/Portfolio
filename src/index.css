@@ -24,6 +24,10 @@ body {
   overscroll-behavior-y: none;
 }
 
+/* The chat drawer deliberately does NOT set a margin on `body`, and the pill
+   deliberately does not slide to compensate for one. App.jsx pads the content
+   wrapper instead — see the note there. The pill only fades. */
+
 /* ============================================================
    GLOBAL DESIGN TOKENS
    ============================================================ */
@@ -37,12 +41,23 @@ body {
   --drawer-close-dur: 0.42s;
   --drawer-close-ease: cubic-bezier(0.7, 0, 0.84, 0);
 
-  --accent-ink: #181818;
-  --accent: #ff6336;
-  --clr-bg: #0c0c0c;
+  --font-display: 'Outfit Variable', sans-serif;
+  --font-body: 'Inter Variable', sans-serif;
+  --accent-rgb: 255 199 44;
+  --accent: rgb(var(--accent-rgb));
+  --accent-hover: #ffda70;
+  --accent-ink: #001a3d;
+  --surface-rgb: 10 22 40;
+  --canvas-rgb: 5 14 31;
+  --panel-rgb: 0 45 98;
+  --message-end: #d4a017;
+  --lab-node-bg: #0d1a2d;
+  --lab-selected-bg: #16263b;
+  --clr-bg: #050e1f;
+  --clr-surface: #0a1628;
   --clr-border: rgba(255, 255, 255, 0.08);
-  --clr-text: #f7f5f1;
-  --clr-muted: #b6b3ae;
+  --clr-text: #e8edf5;
+  --clr-muted: #8899b4;
 }
 
 /* ============================================================
@@ -62,7 +77,7 @@ body {
   padding: 0;
   background-color: var(--clr-bg);
   color: var(--clr-text);
-  font-family: 'Geist Variable', sans-serif;
+  font-family: var(--font-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -82,7 +97,7 @@ body {
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #ff865f;
+  background: var(--accent-hover);
 }
 
 /* ============================================================
@@ -97,7 +112,7 @@ body {
    UTILITY CLASSES
    ============================================================ */
 .section-label {
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.18em;
@@ -119,12 +134,11 @@ body {
 }
 
 .section-heading {
-  font-family: 'Space Grotesk Variable', sans-serif;
-  font-size: clamp(2.4rem, 5vw, 5.5rem);
-  letter-spacing: -.06em;
-  font-weight: 600;
-  color: #f7f5f1;
-  line-height: 1.04;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
   margin: 0 0 1rem;
 }
 
@@ -136,7 +150,7 @@ body {
    GLASS CARD
    ============================================================ */
 .glass-card {
-  background: rgba(25, 25, 25, 0.7);
+  background: rgb(var(--surface-rgb) / 0.7);
   border: 1px solid var(--clr-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -148,9 +162,9 @@ body {
    element until the next tap elsewhere, freezing cards mid-transform. */
 @media (hover: hover) and (pointer: fine) {
   .glass-card:hover {
-    border-color: rgba(255, 99, 54, 0.25);
+    border-color: rgb(var(--accent-rgb) / 0.25);
     transform: translateY(-3px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 99, 54, 0.1);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgb(var(--accent-rgb) / 0.1);
   }
 }
 
@@ -159,12 +173,12 @@ body {
    ============================================================ */
 .form-input {
   width: 100%;
-  background: rgba(25, 25, 25, 0.8);
+  background: rgb(var(--surface-rgb) / 0.8);
   border: 1px solid var(--clr-border);
   border-radius: 10px;
   padding: 0.75rem 1rem;
   color: var(--clr-text);
-  font-family: 'Geist Variable', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.9rem;
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
   outline: none;
@@ -175,8 +189,8 @@ body {
 }
 
 .form-input:focus {
-  border-color: rgba(255, 99, 54, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 99, 54, 0.08);
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.08);
 }
 
 /* ============================================================
@@ -190,7 +204,7 @@ body {
   gap: 0.5rem;
   background: var(--accent);
   color: var(--accent-ink);
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.95rem;
   padding: 0.8rem 2rem;
@@ -204,9 +218,9 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover {
-    background: #ff865f;
+    background: var(--accent-hover);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(255, 99, 54, 0.4);
+    box-shadow: 0 8px 24px rgb(var(--accent-rgb) / 0.4);
   }
 }
 
@@ -218,7 +232,7 @@ body {
   gap: 0.5rem;
   background: transparent;
   color: #ffffff;
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 0.95rem;
   padding: 0.75rem 2rem;
@@ -247,7 +261,7 @@ body {
   gap: 0.4rem;
   font-size: 0.7rem;
   font-weight: 600;
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0.25rem 0.75rem;
@@ -281,9 +295,9 @@ body {
   font-size: 0.72rem;
   padding: 0.2rem 0.6rem;
   border-radius: 6px;
-  background: rgba(70, 70, 70, 0.4);
-  border: 1px solid rgba(70, 70, 70, 0.5);
-  color: #cac6c0;
+  background: rgba(0, 45, 98, 0.4);
+  border: 1px solid rgba(0, 61, 138, 0.5);
+  color: #93bbf5;
 }
 
 /* ============================================================
@@ -291,9 +305,7 @@ body {
    ============================================================ */
 .section-divider {
   height: 1px;
-  background: #ffffff20;
-  position: absolute;
-  inset: 0 var(--gutter) auto;
+  background: linear-gradient(90deg, transparent, rgb(var(--accent-rgb) / 0.3), transparent);
   margin: 0;
 }
 
@@ -304,7 +316,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  background: rgba(25, 25, 25, 0.92);
+  background: rgba(2, 8, 20, 0.92);
   backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;
@@ -348,11 +360,11 @@ body {
   justify-content: space-between;
   padding: 0.75rem 1.5rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(25, 25, 25, 0.95);
+  background: rgb(var(--canvas-rgb) / 0.95);
 }
 
 .resume-ctrl-title {
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.4);
@@ -365,7 +377,7 @@ body {
   gap: 0.4rem;
   padding: 0.45rem 1rem;
   border-radius: 6px;
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.8rem;
   font-weight: 600;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -375,18 +387,18 @@ body {
   letter-spacing: 0.02em;
 }
 .resume-ctrl-btn:hover {
-  border-color: rgba(255, 99, 54, 0.3);
+  border-color: rgb(var(--accent-rgb) / 0.3);
   color: #fff;
 }
 .resume-ctrl-btn--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #282828;
+  color: rgb(var(--panel-rgb));
 }
 .resume-ctrl-btn--primary:hover {
-  background: #ff865f;
-  border-color: #ff865f;
-  color: #282828;
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: rgb(var(--panel-rgb));
 }
 
 .resume-scroll {
@@ -406,14 +418,14 @@ body {
   padding: 3rem 3.5rem;
   border-radius: 8px;
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
-  font-family: 'Geist Variable', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.88rem;
   line-height: 1.55;
 }
 
 /* Header */
 .resume-name {
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 800;
   color: #111;
@@ -461,7 +473,7 @@ body {
   margin-bottom: 1rem;
 }
 .resume-section-title {
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -482,7 +494,7 @@ body {
   margin-bottom: 0.15rem;
 }
 .resume-entry-role {
-  font-family: 'Space Grotesk Variable', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.9rem;
   color: #111;
@@ -554,7 +566,6 @@ body {
   color: #444;
 }
 
-
 /* ============================================================
    CHAT DRAWER
    ============================================================ */
@@ -565,7 +576,7 @@ body {
      compositor layer up front — otherwise the first frame of the slide pays
      for the layer being created, which is exactly where a stutter shows. */
   will-change: transform;
-  /* Clips the accent edge sweep; the message list scrolls on its own.
+  /* Clips the gold edge sweep; the message list scrolls on its own.
      `clip`, not just `hidden`: the sweep's final frame sits at
      translateY(300%), past the bottom edge, and a `hidden` box is still
      programmatically scrollable into that overflow. `clip` makes the drawer
@@ -582,13 +593,13 @@ body {
 
 .chat-drawer.is-open {
   transform: none;
-  border-left-color: rgba(255, 99, 54, 0.28);
+  border-left-color: rgb(var(--accent-rgb) / 0.28);
   transition:
     transform var(--drawer-open-dur) var(--drawer-open-ease),
     border-color 0.6s ease 0.3s;
 }
 
-/* Accent edge sweep — a short beam of light runs down the drawer's left edge
+/* Gold edge sweep — a short beam of light runs down the drawer's left edge
    as the panel arrives, echoing the hero's power line. Keyframe-driven, so
    it only plays on open (the rule is scoped to `.is-open`). */
 .chat-drawer::before {
@@ -601,12 +612,12 @@ body {
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(255, 99, 54, 0) 0%,
-    rgba(255, 99, 54, 0.9) 45%,
-    #fff2ed 55%,
-    rgba(255, 99, 54, 0) 100%
+    rgb(var(--accent-rgb) / 0) 0%,
+    rgb(var(--accent-rgb) / 0.9) 45%,
+    #fff3c4 55%,
+    rgb(var(--accent-rgb) / 0) 100%
   );
-  box-shadow: 0 0 12px 1px rgba(255, 99, 54, 0.45);
+  box-shadow: 0 0 12px 1px rgb(var(--accent-rgb) / 0.45);
   opacity: 0;
   transform: translateY(-100%);
 }
@@ -729,8 +740,8 @@ body {
     height: 100% !important;
     background: #ffffff !important;
     background-color: #ffffff !important;
-    color: #181818 !important;
-    font-family: 'Geist Variable', sans-serif !important;
+    color: #000000 !important;
+    font-family: var(--font-body) !important;
     font-size: 9.5pt !important;
     line-height: 1.35 !important;
     -webkit-print-color-adjust: exact;
@@ -953,3 +964,54 @@ body {
 }
 
 
+
+/* Each choice is a normal link so visitors can bookmark or share either view. */
+.design-switch, .design-switch div, .design-switch a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.design-switch {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 28px auto 0;
+  font-size: 14px;
+}
+.design-switch > span {
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: .15em;
+  color: #ffffffac;
+}
+.design-switch div {
+  padding: 4px;
+  border-radius: 99px;
+  border: 1px solid #ffffff30;
+  background: #0003;
+}
+.design-switch a {
+  padding: 0 18px;
+  min-height: 44px;
+  gap: 8px;
+  font-weight: 500;
+  color: #ffffffcf;
+  border-radius: inherit;
+}
+.design-switch a::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #ffc72c;
+  border-radius: 50%;
+}
+.design-switch a:last-child::before { background: #ff6336; }
+.design-switch a:hover { background: #ffffff14; }
+.design-switch a[aria-current] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.design-switch a[aria-current]::before {
+  background: currentColor;
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  clip-path: polygon(0 48%, 12% 36%, 39% 63%, 87% 12%, 100% 24%, 39% 87%);
+}
+.design-switch a:focus-visible { outline: 2px solid white; outline-offset: 2px; }

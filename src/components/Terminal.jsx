@@ -158,14 +158,14 @@ const Terminal = ({ isOpen, onClose }) => {
       {/* Sidebar panel */}
       <div 
         ref={panelRef}
-        className={`chat-drawer fixed right-0 top-0 w-full sm:w-80 bg-[#0c0c0c]/40 backdrop-blur-2xl shadow-[-20px_0_40px_rgba(0,0,0,0.6)] border-l border-white/10 z-50 flex flex-col text-sm text-[#f7f5f1] ${isOpen ? 'is-open' : ''}`}
+        className={`chat-drawer fixed right-0 top-0 w-full sm:w-80 bg-canvas/40 backdrop-blur-2xl shadow-[-20px_0_40px_rgba(0,0,0,0.6)] border-l border-white/10 z-50 flex flex-col text-sm text-white ${isOpen ? 'is-open' : ''}`}
         aria-label="Digital Sandeep AI chat"
         aria-hidden={!isOpen}
         inert={!isOpen}
       >
         <div className="flex items-center justify-between p-4 border-b border-white/10 bg-white/5">
           <div className="flex items-center space-x-2 text-white">
-            <span className="font-semibold text-[#ff6336]">Digital Sandeep (AI)</span>
+            <span className="font-semibold text-accent">Digital Sandeep (AI)</span>
           </div>
           <div className="flex items-center space-x-3">
             <button 
@@ -182,7 +182,7 @@ const Terminal = ({ isOpen, onClose }) => {
             </button>
             <button 
               onClick={onClose}
-              className="text-white/50 hover:text-[#ff6336] transition-colors"
+              className="text-white/50 hover:text-accent transition-colors"
               aria-label="Close chat"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -196,18 +196,18 @@ const Terminal = ({ isOpen, onClose }) => {
         <div className="flex-1 overflow-y-auto p-4 scrollbar-thin scrollbar-thumb-white/10 space-y-4" ref={messagesRef}>
         {messages.map((msg, index) => (
           <div key={index} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] rounded-2xl p-3.5 ${msg.role === 'user' ? 'bg-gradient-to-br from-[#ff6336] to-[#ff865f] text-[#0c0c0c] rounded-tr-sm shadow-md shadow-[#ff6336]/20 font-medium' : 'bg-white/10 backdrop-blur-md border border-white/10 text-[#f7f5f1] rounded-tl-sm shadow-lg'}`}>
+            <div className={`max-w-[85%] rounded-2xl p-3.5 ${msg.role === 'user' ? 'bg-gradient-to-br from-accent to-[var(--message-end)] text-canvas rounded-tr-sm shadow-md shadow-accent/20 font-medium' : 'bg-white/10 backdrop-blur-md border border-white/10 text-white rounded-tl-sm shadow-lg'}`}>
               {msg.role === 'user' ? (
                 <div>
                   {msg.content}
                 </div>
               ) : (
-                <div className="[&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 [&_a]:text-[#ff6336] [&_a]:underline">
+                <div className="[&>p]:mb-2 last:[&>p]:mb-0 [&>ul]:list-disc [&>ul]:ml-4 [&>ol]:list-decimal [&>ol]:ml-4 [&_a]:text-accent [&_a]:underline">
                   <ReactMarkdown>{msg.content}</ReactMarkdown>
                 </div>
               )}
               {msg.note && (
-                <p className="mt-2 border-t border-white/10 pt-2 text-xs text-[#f7f5f1]/70">{msg.note}</p>
+                <p className="mt-2 border-t border-white/10 pt-2 text-xs text-white/70">{msg.note}</p>
               )}
             </div>
           </div>
@@ -220,7 +220,7 @@ const Terminal = ({ isOpen, onClose }) => {
                 <button
                   key={q}
                   onClick={() => sendMessage(q)}
-                  className="text-xs font-body text-left px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:border-[#ff6336]/40 hover:text-white hover:bg-white/10 transition-colors"
+                  className="text-xs font-body text-left px-3 py-2 rounded-xl border border-white/10 bg-white/5 text-white/60 hover:border-accent/40 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   {q}
                 </button>
@@ -230,10 +230,10 @@ const Terminal = ({ isOpen, onClose }) => {
         )}
         {isLoading && (
           <div className="flex justify-start">
-            <div className="bg-white/10 backdrop-blur-md border border-white/10 text-[#f7f5f1] max-w-[85%] rounded-2xl rounded-tl-sm p-4 flex items-center space-x-2 shadow-lg">
-              <div className="w-2 h-2 bg-[#ff6336] rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-              <div className="w-2 h-2 bg-[#ff6336] rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-              <div className="w-2 h-2 bg-[#ff6336] rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+            <div className="bg-white/10 backdrop-blur-md border border-white/10 text-white max-w-[85%] rounded-2xl rounded-tl-sm p-4 flex items-center space-x-2 shadow-lg">
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+              <div className="w-2 h-2 bg-accent rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
             </div>
           </div>
         )}
@@ -243,13 +243,13 @@ const Terminal = ({ isOpen, onClose }) => {
           className="shrink-0 border-t border-white/10 p-4 bg-white/5 backdrop-blur-xl"
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
-          <label className="mb-3 flex items-center gap-3 text-[#f7f5f1]/80">
+          <label className="mb-3 flex items-center gap-3 text-white/80">
             Model
             <select
               value={model}
               onChange={(event) => setModel(event.target.value)}
               disabled={isLoading}
-              className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/20 bg-[#0c0c0c] px-3 py-2 text-base text-[#f7f5f1] [color-scheme:dark] hover:border-[#ff6336]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6336] disabled:opacity-60"
+              className="min-h-10 min-w-0 flex-1 rounded-lg border border-white/20 bg-canvas px-3 py-2 text-base text-white [color-scheme:dark] hover:border-accent/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
             >
               {CHAT_MODELS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select>
@@ -262,7 +262,7 @@ const Terminal = ({ isOpen, onClose }) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             ref={inputRef}
-            className="chat-drawer-input w-full bg-[#0c0c0c]/50 border border-white/10 rounded-full px-4 py-3 outline-none text-[#f7f5f1] placeholder-white/40 focus:border-[#ff6336]/50 focus:ring-1 focus:ring-[#ff6336]/50 transition-colors shadow-inner"
+            className="chat-drawer-input w-full bg-canvas/50 border border-white/10 rounded-full px-4 py-3 outline-none text-white placeholder-white/40 focus:border-accent/50 focus:ring-1 focus:ring-accent/50 transition-colors shadow-inner"
             disabled={isLoading}
             placeholder="Type your message..."
           />

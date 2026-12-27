@@ -1,3 +1,28 @@
+html:root {
+  --font-display: 'Space Grotesk Variable', sans-serif;
+  --font-body: 'Geist Variable', sans-serif;
+  --accent-rgb: 255 99 54;
+  --accent-hover: #ff865f;
+  --accent-ink: #181818;
+  --surface-rgb: 25 25 25;
+  --canvas-rgb: 12 12 12;
+  --panel-rgb: 40 40 40;
+  --message-end: #ff865f;
+  --clr-bg: #0c0c0c;
+  --clr-text: #f7f5f1;
+  --clr-muted: #b6b3ae;
+  --lab-node-bg: #181818;
+  --lab-selected-bg: #181818;
+}
+.page-shell .section-heading {
+  font-size: clamp(2.4rem, 5vw, 5.5rem);
+  letter-spacing: -.06em;
+  font-weight: 600;
+  color: var(--clr-text);
+  line-height: 1.04;
+}
+.page-shell .section-divider { background: #ffffff20; position: absolute; inset: 0 var(--gutter) auto; }
+.page-shell .tech-chip { border-color: #ffffff24; color: #cac6c0; }
 :root {
   --gutter: max(6.8vw, (100vw - 1344px) / 2);
 }

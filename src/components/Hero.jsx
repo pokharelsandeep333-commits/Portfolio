@@ -1,7 +1,8 @@
+import Portrait from '../components/Portrait'
 import { ArrowDownRight, Sparkles, Pause, Play } from 'lucide-react'
 import Socials from './Socials'
 import { Signal, Waves } from './Signal'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MagneticButton from './MagneticButton'
@@ -10,7 +11,6 @@ import { MOBILE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 export default function Hero({ onToggleTerminal }) {
   const sectionRef = useRef(null)
   const mediaRef = useRef(null)
-  const videoRef = useRef(null)
   const veilRef = useRef(null)
   const powerlineRef = useRef(null)
   const contentRef = useRef(null)
@@ -90,49 +90,6 @@ export default function Hero({ onToggleTerminal }) {
     }
   }, [reduced])
 
-  useEffect(() => {
-    const video = videoRef.current
-    if (!useVideo || !video || typeof IntersectionObserver === 'undefined') return
-
-    if (still) {
-      video.pause()
-      return
-    }
-    let heroInView = true
-    let active = true
-
-    const play = () => {
-      const result = video.play()
-      result?.catch?.((error) => {
-        if (active && error.name !== 'AbortError') setVideoFailed(true)
-      })
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        heroInView = entry.isIntersecting
-        if (heroInView && !document.hidden) play()
-        else video.pause()
-      },
-      { threshold: 0.05 },
-    )
-
-    const onVisibilityChange = () => {
-      if (document.hidden || !heroInView) video.pause()
-      else play()
-    }
-
-    observer.observe(sectionRef.current)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    return () => {
-      active = false
-      observer.disconnect()
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-      video.pause()
-    }
-  }, [useVideo, still])
-
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
 
   return (
@@ -146,38 +103,7 @@ export default function Hero({ onToggleTerminal }) {
         <Signal />
 
         <div ref={mediaRef} className="hero-media">
-          {!useVideo && (
-            <div className="hero-portrait hero-portrait--static">
-              <img
-                className="hero-layer"
-                src="/hero-portrait.webp"
-                srcSet="/hero-portrait-sm.webp 750w, /hero-portrait.webp 1166w"
-                sizes="(max-width: 767px) 74vw, 42vw"
-                width="1166"
-                height="1400"
-                alt="Illustrated portrait of Sandeep Pokharel"
-                decoding="async"
-                fetchPriority="high"
-                draggable="false"
-              />
-            </div>
-          )}
-
-          {useVideo && (
-            <video
-              ref={videoRef}
-              className="hero-video"
-              autoPlay={!still}
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/hero-static-lightning-poster.webp"
-              onError={() => setVideoFailed(true)}
-            >
-              <source src="/hero-static-lightning.mp4" type="video/mp4" />
-            </video>
-          )}
+          <Portrait useVideo={useVideo} setVideoFailed={setVideoFailed} still={still} />
         </div>
       </div>
 

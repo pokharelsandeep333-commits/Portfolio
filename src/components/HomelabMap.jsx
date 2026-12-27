@@ -205,7 +205,7 @@ export default function HomelabMap() {
           <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
         </header>
 
-        <div className="lab-explorer" style={{ '--lab-route': route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>
+        <div className="lab-explorer" style={{ '--lab-route': route.id === 'web' ? 'var(--accent)' : route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>
           <div className="lab-toolbar">
             <div className="lab-route-controls" role="group" aria-label="Trace an infrastructure route">
               {labRoutes.map(item => <button key={item.id} type="button" aria-pressed={routeId === item.id} onClick={() => selectRoute(item.id)}><LabIcon name={item.icon} size={17} />{item.label}</button>)}

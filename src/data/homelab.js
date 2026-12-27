@@ -147,7 +147,7 @@ export const labNodes = {
 }
 
 export const labRoutes = [
-  { id: 'web', label: 'Web requests', icon: 'globe', color: '#ff6336', selected: 'vm',
+  { id: 'web', label: 'Web requests', icon: 'globe', color: '#FFC72C', selected: 'vm',
     summary: 'A request reaches the apps through an outbound tunnel.',
     steps: ['Visitor', 'Cloudflare', 'Tunnel + Nginx', 'Application'],
     nodes: ['cloudflare', 'vm', 'nextcloud', 'portfolio', 'shiftsentry', 'rag'],

@@ -1,3 +1,4 @@
+import { isScrollcraft } from '../view'
 import { Cloud, ShieldCheck, CalendarClock, Search, Network, MonitorCheck, BookOpen, CodeXml } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
@@ -76,7 +77,10 @@ export default function Projects() {
 
       <div className="max-w-5xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          <h2 className="section-heading">Selected projects<span>.</span></h2>
+          {!isScrollcraft && <p className="section-label">Projects</p>}
+          <h2 className="section-heading">
+            {isScrollcraft ? <>Selected projects<span>.</span></> : <>Things I've <span>built</span></>}
+          </h2>
         </div>
 
         <div ref={cardsRef} className="space-y-6">
@@ -85,12 +89,24 @@ export default function Projects() {
             return (
               <article
                 key={p.title}
-                className="project-card"
+                className={isScrollcraft ? 'project-card' : 'glass-card project-card p-6 sm:p-8'}
                 aria-label={`Project: ${p.title}`}
               >
-                <header>
-                  <div className="project-meta"><Icon size={24} />{p.status}</div>
-                  <h3>{p.title}</h3>
+                <header className={isScrollcraft ? undefined : 'flex flex-wrap items-start justify-between gap-4 mb-5'}>
+                  {isScrollcraft ? (
+                    <>
+                      <div className="project-meta"><Icon size={24} />{p.status}</div>
+                      <h3>{p.title}</h3>
+                    </>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
+                      <h3 className="font-display font-bold text-white text-xl">{p.title}</h3>
+                      <span className={`badge ${p.badge}`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {p.status}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center gap-5">
                     {p.github && p.github !== '#' && (
                       <a

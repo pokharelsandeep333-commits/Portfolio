@@ -1,9 +1,11 @@
+import { isScrollcraft } from '../view'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { about } from '../data/skills'
 import MagneticButton from './MagneticButton'
 
 // ─── Social / location link cards (email card removed per design update) ──────
+const linkStyle = isScrollcraft ? 'contact-link py-4' : 'glass-card px-5 py-4'
 const LINKS = [
   {
     id: 'linkedin-link',
@@ -124,7 +126,8 @@ export default function Contact() {
 
       <div className="max-w-6xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          <h2 className="section-heading">Let’s <span>connect.</span></h2>
+          {!isScrollcraft && <p className="section-label">Contact</p>}
+          <h2 className="section-heading">Let’s <span>connect{isScrollcraft && '.'}</span></h2>
           <p className="font-body text-white/65 text-base mt-3 max-w-lg">
             I'm looking for internships in SOC analysis, DevSecOps, cloud and DevOps, or
             network engineering. If you're working on something interesting, I'd like to
@@ -160,12 +163,12 @@ export default function Contact() {
                   href={l.href}
                   target={l.href.startsWith('http') ? '_blank' : undefined}
                   rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="contact-link py-4 block hover:border-accent/30 transition-colors"
+                  className={`${linkStyle} block hover:border-accent/30 transition-colors`}
                 >
                   {inner}
                 </a>
               ) : (
-                <div key={l.id} id={l.id} className="contact-link py-4">
+                <div key={l.id} id={l.id} className={linkStyle}>
                   {inner}
                 </div>
               )
@@ -179,8 +182,8 @@ export default function Contact() {
             {status === 'sent' ? (
               <div className="glass-card p-8 sm:p-12 flex flex-col items-center justify-center text-center min-h-[280px] sm:min-h-[320px]">
                 <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="Message sent">
-                  <circle cx="28" cy="28" r="26" stroke="#ff6336" strokeWidth="2" fill="rgba(255, 99, 54,0.08)" />
-                  <path d="M18 28l7 7 13-14" stroke="#ff6336" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="28" cy="28" r="26" stroke="var(--accent)" strokeWidth="2" fill="rgb(var(--accent-rgb) / .08)" />
+                  <path d="M18 28l7 7 13-14" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 <p className="font-display font-bold text-white text-xl mt-5 mb-2">Message sent!</p>
                 <p className="text-white/65 font-body text-sm">I'll get back to you soon.</p>

@@ -1,3 +1,4 @@
+import { isScrollcraft } from '../view'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { experience, education } from '../data/skills'
@@ -67,8 +68,9 @@ export default function Experience() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div ref={headingRef} className="mb-10 sm:mb-14">
+          {!isScrollcraft && <p className="section-label">Background</p>}
           <h2 className="section-heading">
-            Experience &amp; education<span>.</span>
+            Experience &amp; {isScrollcraft ? <>education<span>.</span></> : <span>Education</span>}
           </h2>
         </div>
 
@@ -131,22 +133,22 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
   return (
     <div data-timeline-entry className={`relative pl-10 ${isLast ? 'pb-0' : 'pb-10'}`}>
       {/* Dot: the opaque backing keeps the line from showing through */}
-      <div className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full bg-[#181818]" aria-hidden="true" />
+      <div className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full bg-canvas" aria-hidden="true" />
       <div
         data-timeline-dot
         className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full border-2 flex items-center justify-center flex-shrink-0"
         style={{
-          borderColor: '#ff6336',
-          background: dot === 'work' ? 'rgba(255, 99, 54,0.15)' : 'rgba(255,255,255,0.06)',
+          borderColor: 'var(--accent)',
+          background: dot === 'work' ? 'rgb(var(--accent-rgb) / .15)' : 'rgba(255,255,255,0.06)',
         }}
         aria-hidden="true"
       >
         {dot === 'work' ? (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6336" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
           </svg>
         ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6336" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         )}

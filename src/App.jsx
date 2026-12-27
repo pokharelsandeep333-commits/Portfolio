@@ -1,10 +1,8 @@
+import { isScrollcraft } from './view'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Hero from './components/Hero'
-import Navbar from './components/Navbar'
 import About from './components/About'
 import Experience from './components/Experience'
-import Skills from './components/Skills'
 import Projects from './components/Projects'
 import Certifications from './components/Certifications'
 import Contact from './components/Contact'
@@ -14,7 +12,8 @@ import Terminal from './components/Terminal'
 
 const HomelabMap = lazy(() => import('./components/HomelabMap'))
 
-export default function App() {
+export default function App({ layout }) {
+  const { Hero, Navbar, Skills } = layout
   const [isResumeOpen, setIsResumeOpen] = useState(false)
   const [isTerminalOpen, setIsTerminalOpen] = useState(false)
 
@@ -80,20 +79,20 @@ export default function App() {
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
       <About />
+      {!isScrollcraft && <><Experience /><Skills /></>}
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
         <HomelabMap />
       </Suspense>
       <Projects />
-      <Experience />
-      <Skills />
+      {isScrollcraft && <><Experience /><Skills /></>}
       <Certifications />
       <Contact />
       <Footer />
     </>
-  ), [openResume, toggleTerminal])
+  ), [openResume, toggleTerminal, Hero, Navbar, Skills])
 
   return (
-    <div className="min-h-screen bg-[#0c0c0c] text-white font-body overflow-x-clip">
+    <div className={`min-h-screen text-white font-body ${isScrollcraft ? 'overflow-x-clip' : 'overflow-x-hidden'}`}>
 
       {/* Main Content Wrapper — a click anywhere that is not a chat control
           dismisses the drawer.

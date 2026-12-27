@@ -40,7 +40,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
     <header className={`masthead ${scrolled || open ? 'solid' : ''}`}>
       <div className="mast-inner">
         <a href="#hero" className="brand" onClick={() => setOpen(false)} aria-label="Sandeep Pokharel, home">
-          <img src="/favicon.svg" alt="" width="54" height="31" />
+          <img src="/scrollcraft.svg" alt="" width="54" height="31" />
         </a>
         <nav ref={navigation} id="navigation" aria-label="Main" className={open ? 'expanded' : ''}>
           {links.map(({ id, label }) => (
