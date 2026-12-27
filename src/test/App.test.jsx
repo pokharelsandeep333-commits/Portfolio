@@ -1,13 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import App from '../App'
 
 describe('Portfolio App', () => {
-  it('offers a single layout with no design switch', () => {
-    render(<App />)
-    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
-    expect(screen.queryByRole('navigation', { name: 'Portfolio design' })).toBeNull()
+  it.each([
+    ['/', 'Classic'], ['/?view=unknown', 'Classic'], ['/?view=afterglow', 'Afterglow'],
+  ])('opens %s in %s with both choices at the bottom', (url, current) => {
+    window.history.replaceState({}, '', url)
+    try {
+      const { container } = render(<App />)
+      const footer = within(screen.getByRole('contentinfo'))
+      const picker = within(footer.getByRole('navigation', { name: 'Portfolio design' }))
+      expect(picker.getByRole('link', { current: 'page' })).toHaveTextContent(current)
+      expect(picker.getByRole('link', { name: 'Classic' }).search).toBe('')
+      expect(picker.getByRole('link', { name: 'Afterglow' }).search).toBe('?view=afterglow')
+      expect(container.querySelectorAll('#hero')).toHaveLength(1)
+      expect(container.querySelector('.navbar-pill') !== null).toBe(current === 'Classic')
+      expect(container.querySelectorAll('.project-art')).toHaveLength(current === 'Classic' ? 0 : 8)
+    } finally {
+      window.history.replaceState({}, '', '/')
+    }
   })
 
   it('keeps the desktop page usable alongside chat and closes on Escape', () => {

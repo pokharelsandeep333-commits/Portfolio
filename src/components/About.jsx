@@ -19,7 +19,7 @@ function fadeUp(targets, trigger, stagger = 0) {
   )
 }
 
-export default function About() {
+export default function About({ afterglow }) {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const bioRef     = useRef(null)
@@ -52,11 +52,11 @@ export default function About() {
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">About Me</p>
           <h2 className="section-heading">
-            From Kathmandu <span>to Madison.</span>
+            {afterglow ? <>From Kathmandu <span>to Madison.</span></> : <>A little <span>background</span></>}
           </h2>
         </div>
 
-        <div className="bio-columns">
+        <div className={afterglow ? 'bio-columns' : 'grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14'}>
           {/* Left — Bio + Tags */}
           <div>
             <div ref={bioRef} className="space-y-5">
@@ -80,12 +80,13 @@ export default function About() {
           </div>
 
           {/* Right — Detail cards */}
-          <div ref={cardsRef} className="facts">
+          <div ref={cardsRef} className={afterglow ? 'facts' : 'space-y-3'}>
             {about.details.map((d, i) => {
               const Icon = icons[i]
               return (
-                <div key={d.label} className="fact">
-                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+                <div key={d.label} className={afterglow ? 'fact' : 'glass-card px-5 py-4 flex items-center gap-5'}>
+                  {afterglow ? <Icon size={22} strokeWidth={1.6} aria-hidden="true" /> :
+                    <div className="w-1 h-10 rounded-full bg-accent flex-shrink-0 opacity-70" />}
                   <div className="min-w-0">
                     <p className="text-white/60 text-xs font-body uppercase tracking-widest mb-0.5">{d.label}</p>
                     {/* Wraps rather than truncating — longer role titles were losing their tail to the ellipsis */}

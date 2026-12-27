@@ -36,7 +36,7 @@ function Highlight({ text, demo }) {
   )
 }
 
-export default function Projects() {
+export default function Projects({ afterglow }) {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const cardsRef   = useRef(null)
@@ -55,18 +55,34 @@ export default function Projects() {
       )
 
       for (const entry of cardsRef.current.children) {
-        gsap.fromTo(entry.querySelector('.project-art'), { rotateX: 14, y: 24 }, {
-          rotateX: 0, y: 0, ease: 'none',
-          scrollTrigger: { trigger: entry, start: 'top bottom', end: 'top 20%', scrub: .35 },
-        })
-        gsap.fromTo(entry, { y: 24, opacity: 0 }, {
+        if (afterglow) {
+          const header = entry.querySelector('header')
+          const details = entry.querySelector('.writeup')
+          // Sticky positioning sets hard bounds. The flexible space below
+          // the artwork is the distance the whole group can drift inside them.
+          gsap.fromTo(header.querySelector('.project-focus'), { y: 0 }, {
+            y: () => parseFloat(getComputedStyle(header).paddingBottom),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: details,
+              start: () => 'top ' + getComputedStyle(header).top,
+              end: () => '+=' + Math.max(1, details.offsetHeight - header.offsetHeight),
+              scrub: .32, invalidateOnRefresh: true,
+            },
+          })
+          gsap.fromTo(entry.querySelector('.project-art'), { rotateX: 14, y: 20 }, {
+            rotateX: 0, y: 0, ease: 'none',
+            scrollTrigger: { trigger: entry, start: 'top bottom', end: 'top 20%', scrub: .35 },
+          })
+        }
+        gsap.fromTo(entry, { y: afterglow ? 0 : 24, opacity: 0 }, {
           y: 0, opacity: 1, duration: 0.65,
           scrollTrigger: { trigger: entry, start: 'top 94%', once: true },
         })
       }
     }, sectionRef)
     return () => ctx.revert()
-  }, [motion])
+  }, [motion, afterglow])
 
   return (
     <section
@@ -80,63 +96,68 @@ export default function Projects() {
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Projects</p>
           <h2 className="section-heading">Things I've <span>built</span></h2>
-          <nav className="project-index" aria-label="Jump to a project">
-            {projects.map((project, i) => (
-              <a href={'#work-' + i} key={project.title} onClick={event => {
-                event.preventDefault()
-                const destination = cardsRef.current.children[i]
-                destination.focus({ preventScroll: true })
-                destination.scrollIntoView({ behavior: scrollBehavior() })
-              }}>{project.title}</a>
-            ))}
-          </nav>
+          {afterglow && (
+            <nav className="project-index" aria-label="Jump to a project">
+              {projects.map((project, i) => (
+                <a href={'#work-' + i} key={project.title} onClick={event => {
+                  event.preventDefault()
+                  const destination = cardsRef.current.children[i]
+                  destination.focus({ preventScroll: true })
+                  destination.scrollIntoView({ behavior: scrollBehavior() })
+                }}>{project.title}</a>
+              ))}
+            </nav>
+          )}
         </div>
 
-        <div ref={cardsRef}>
+        <div ref={cardsRef} className={afterglow ? undefined : 'space-y-6'}>
           {projects.map((p, i) => (
             <article
               key={p.title}
-              id={'work-' + i} tabIndex={-1} className="project-card"
+              id={'work-' + i} tabIndex={-1}
+              className={afterglow ? 'project-card' : 'glass-card project-card p-6 sm:p-8'}
               aria-label={`Project: ${p.title}`}
             >
               <header>
-                <div className="project-art" aria-hidden="true" style={{
-                  backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 / 3 + '%',
-                }} />
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
-                    <h3 className="font-outfit font-bold text-white text-xl">{p.title}</h3>
-                    <span className={`badge ${p.badge}`}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      {p.status}
-                    </span>
+                <div className={afterglow ? 'project-focus' : 'flex flex-wrap items-start justify-between gap-4 mb-5'}>
+                  {afterglow && <div className="project-art" aria-hidden="true" style={{
+                    backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 / 3 + '%',
+                  }} />}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
+                      <h3 className="font-outfit font-bold text-white text-xl">{p.title}</h3>
+                      <span className={`badge ${p.badge}`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {p.status}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
-                  {p.github && p.github !== '#' && (
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-white/65 hover:text-dsuGold transition-colors text-sm font-inter"
-                      aria-label={`${p.title} on GitHub`}
-                    >
-                      <GitHubIcon />
-                      GitHub
-                    </a>
-                  )}
-                  {p.demo && p.demo !== '#' && (
-                    <a
-                      href={p.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-white/65 hover:text-dsuGold transition-colors text-sm font-inter"
-                      aria-label={`${p.title} live demo`}
-                    >
-                      <ExternalIcon />
-                      Demo
-                    </a>
-                  )}
+                  <div className="flex items-center gap-4 flex-shrink-0">
+                    {p.github && p.github !== '#' && (
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 text-white/65 hover:text-dsuGold transition-colors text-sm font-inter"
+                        aria-label={`${p.title} on GitHub`}
+                      >
+                        <GitHubIcon />
+                        GitHub
+                      </a>
+                    )}
+                    {p.demo && p.demo !== '#' && (
+                      <a
+                        href={p.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 text-white/65 hover:text-dsuGold transition-colors text-sm font-inter"
+                        aria-label={`${p.title} live demo`}
+                      >
+                        <ExternalIcon />
+                        Demo
+                      </a>
+                    )}
+                  </div>
                 </div>
               </header>
 

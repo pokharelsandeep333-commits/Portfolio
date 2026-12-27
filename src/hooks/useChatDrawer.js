@@ -8,7 +8,7 @@ import { useMediaQuery } from './useMediaQuery'
 // positions. Keep the GSAP scroll transforms on those elements untouched.
 const layers = [
   '.hero-video', '.hero-portrait', '.hero-name', '.hero-content > p',
-  '.hero-ctas > button', '.hero-base', '.orbit',
+  '.hero-ctas > button', '.hero-scroll-hint', '.navbar-pill', '.hero-base', '.orbit',
   '.page-shell > section:not(#hero) > div:last-child', 'footer > div', '.monogram img', '#section-links', '.top-actions button',
 ].join(', ')
 
@@ -45,7 +45,7 @@ export function useChatDrawer(open) {
     }))
     for (const { element, from, to } of targets) {
       if (!to.width || !to.height) continue
-      const center = element.matches('section:not(#hero) > div, footer > div')
+      const center = element.matches('section:not(#hero) > div, footer > div, .navbar-pill')
       const dx = from.left - to.left + (center ? (from.width - to.width) / 2 : 0)
       const dy = from.top - to.top
       const scale = element.matches('.hero-video, .hero-portrait, .hero-name, .orbit')

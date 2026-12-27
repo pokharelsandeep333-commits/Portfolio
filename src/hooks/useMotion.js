@@ -1,9 +1,10 @@
+import { isAfterglow } from '../design'
 import { useSyncExternalStore } from 'react'
 
 // The site has its own switch, independent of OS animation effects.
 const key = 'portfolio-motion'
 try {
-  if (localStorage.getItem(key) === 'paused') document.documentElement.dataset.motion = 'paused'
+  if (isAfterglow() && localStorage.getItem(key) === 'paused') document.documentElement.dataset.motion = 'paused'
 } catch { /* Private browsing can block storage. */ }
 
 export const motionEnabled = () => document.documentElement.dataset.motion !== 'paused'
