@@ -84,15 +84,15 @@ export default function About() {
             {about.details.map((d, i) => {
               const Icon = icons[i]
               return (
-              <div key={d.label} className="fact">
-                <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                <div className="min-w-0">
-                  <p className="text-white/60 text-xs font-body uppercase tracking-widest mb-0.5">{d.label}</p>
-                  {/* Wraps rather than truncating — longer role titles were losing their tail to the ellipsis */}
-                  <p className="text-white font-display font-semibold text-sm leading-snug">{d.val}</p>
-                  <p className="text-white/65 text-xs font-body mt-0.5">{d.sub}</p>
+                <div key={d.label} className="fact">
+                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-white/60 text-xs font-body uppercase tracking-widest mb-0.5">{d.label}</p>
+                    {/* Wraps rather than truncating — longer role titles were losing their tail to the ellipsis */}
+                    <p className="text-white font-display font-semibold text-sm leading-snug">{d.val}</p>
+                    <p className="text-white/65 text-xs font-body mt-0.5">{d.sub}</p>
+                  </div>
                 </div>
-              </div>
               )
             })}
           </div>

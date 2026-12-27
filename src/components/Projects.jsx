@@ -141,27 +141,27 @@ export default function Projects() {
               </header>
 
               <div className="writeup">
-              {p.description && (
-                <p className="font-inter text-white/60 leading-relaxed text-base mb-5">{p.description}</p>
-              )}
+                {p.description && (
+                  <p className="font-inter text-white/60 leading-relaxed text-base mb-5">{p.description}</p>
+                )}
 
-              {p.highlights && (
-                <ul className="space-y-2.5 mb-6">
-                  {p.highlights.map((point, i) => (
-                    <li key={i} className="flex gap-3 text-base font-inter text-white/70 leading-relaxed [overflow-wrap:anywhere]">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
-                      <span><Highlight text={point} demo={p.demo} /></span>
-                    </li>
+                {p.highlights && (
+                  <ul className="space-y-2.5 mb-6">
+                    {p.highlights.map((point, i) => (
+                      <li key={i} className="flex gap-3 text-base font-inter text-white/70 leading-relaxed [overflow-wrap:anywhere]">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
+                        <span><Highlight text={point} demo={p.demo} /></span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Tech stack */}
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+                  {p.stack.map((s) => (
+                    <span key={s} className="tech-chip">{s}</span>
                   ))}
-                </ul>
-              )}
-
-              {/* Tech stack */}
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
-                {p.stack.map((s) => (
-                  <span key={s} className="tech-chip">{s}</span>
-                ))}
-              </div>
+                </div>
 
               </div>
             </article>

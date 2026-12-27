@@ -5,7 +5,7 @@
   --paper: #f6f6ff;
   --quiet: #b5b7d0;
 }
-[data-motion="paused"] *, [data-motion="paused"] *::before, [data-motion="paused"] *::after {
+html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-motion="paused"] *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
 :focus-visible { outline: 2px solid var(--lavender); outline-offset: 5px; }
@@ -20,7 +20,7 @@
 }
 .top-inner {
   padding-inline: max(6.8cqw, calc(50cqw - 672px)); height: clamp(82px, 12svh, 108px);
-  justify-content: space-between; font-size: 14px; font-weight: 500;
+  justify-content: space-between; font-size: 14px; font-weight: 500; transition: height .25s;
 }
 .topbar.solid .top-inner { height: 72px; }
 .monogram, .top-actions { flex: 1; }
@@ -73,9 +73,11 @@
   background: radial-gradient(ellipse 50% 55% at 18% 53%, #04051bd9 6%, transparent 91%),
     radial-gradient(ellipse at 71% 43%, #7460dd40, transparent 44%);
 }
-.stars i { position: absolute; width: 2px; height: 2px; background: #eeeaff; border-radius: 50%; animation: twinkle 5s ease-in-out infinite alternate; }
+.stars i { position: absolute; width: 2px; height: 2px; background: #eeeaff; border-radius: 50%; }
+.stars i:nth-child(6n+1) { animation: twinkle 5s ease-in-out infinite alternate; }
 .stars i:nth-child(3n) { width: 1px; height: 1px; }
 .stars i:nth-child(9n) { background: #aea1ee; box-shadow: 0 0 5px #c4bdff; }
+.hero-section.offstage :is(.stars i, .meteor, .comet) { animation-play-state: paused; }
 .meteor {
   position: absolute; width: 155px; height: 1px; top: 13%; left: 49%;
   background: linear-gradient(90deg, #e5dcff, transparent); rotate: -32deg;
@@ -96,7 +98,7 @@
 .hero-scene {
   position: absolute; z-index: 1; pointer-events: none; aspect-ratio: 1;
   width: min(52cqw, 85svh, 800px); left: min(72%, calc(50% + 370px));
-  top: 50%; transform: translate(-50%, -50%);
+  top: 50%; translate: -50% -50%;
 }
 .hero-media { position: absolute; inset: 6% 0 0; }
 .hero-video, .hero-portrait {
@@ -158,7 +160,7 @@
 }
 @media (max-width: 767px), (max-width: 1010px) and (orientation: portrait) {
   .hero-section { flex-direction: column; min-height: 100svh; justify-content: center; padding: 76px 0 20px; }
-  .hero-scene { position: relative; width: min(86vw, 41svh, 460px); top: auto; left: auto; transform: none; }
+  .hero-scene { position: relative; width: min(86vw, 41svh, 460px); top: auto; left: auto; translate: none; }
   .hero-content { width: 89%; margin: -4px 0 0; }
   .hero-name { font-size: min(17.5vw, 9.3svh); margin: 15px 0 19px -.046em; }
   .availability { font-size: 13px; }

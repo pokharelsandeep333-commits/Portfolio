@@ -74,16 +74,18 @@ export default function Hero({ onToggleTerminal }) {
 
   useEffect(() => {
     const video = videoRef.current
-    if (!useVideo || !video || typeof IntersectionObserver === 'undefined') return
+    const section = sectionRef.current
+    if (typeof IntersectionObserver === 'undefined') return
 
     if (!motion) {
-      video.pause()
+      video?.pause()
       return
     }
     let heroInView = true
     let active = true
 
     const play = () => {
+      if (!video) return
       const result = video.play()
       result?.catch?.((error) => {
         if (active && error.name !== 'AbortError') setVideoFailed(true)
@@ -93,28 +95,29 @@ export default function Hero({ onToggleTerminal }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         heroInView = entry.isIntersecting
+        section.classList.toggle('offstage', !heroInView)
         if (heroInView && !document.hidden) play()
-        else video.pause()
+        else video?.pause()
       },
       { threshold: 0.05 },
     )
 
     const onVisibilityChange = () => {
-      if (document.hidden || !heroInView) video.pause()
+      if (document.hidden || !heroInView) video?.pause()
       else play()
     }
 
-    observer.observe(sectionRef.current)
+    observer.observe(section)
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
       active = false
       observer.disconnect()
+      section.classList.remove('offstage')
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      video.pause()
+      video?.pause()
     }
   }, [useVideo, motion])
-
 
   return (
     <section id="hero" ref={sectionRef} className="hero-section" aria-label="Hero section">
