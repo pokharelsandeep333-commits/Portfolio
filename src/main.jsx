@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/outfit'
 import './index.css'
-import './classic.css'
+import './afterglow.css'
 import App from './App.jsx'
 
 // Register GSAP plugins globally — must happen before any component mounts

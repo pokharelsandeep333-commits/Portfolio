@@ -1,5 +1,7 @@
 import { useRef, useEffect, useState, useCallback } from 'react'
 import { about, resumeSkills, experience, education, certifications } from '../data/skills'
+import { Printer } from 'lucide-react'
+import { motionEnabled } from '../hooks/useMotion'
 import { projects } from '../data/projects'
 
 const DownloadIcon = () => (
@@ -24,6 +26,7 @@ export default function ResumeView({ onClose }) {
   const [isClosing, setIsClosing] = useState(false)
 
   const handleClose = useCallback(() => {
+    if (!motionEnabled()) return onClose()
     setIsClosing(true)
     setTimeout(onClose, 280) // matches CSS exit animation duration
   }, [onClose])
@@ -56,9 +59,14 @@ export default function ResumeView({ onClose }) {
           <CloseIcon /> Back to Portfolio
         </button>
         <span className="resume-ctrl-title">{about.name} | Resume</span>
-        <button onClick={() => window.print()} className="resume-ctrl-btn resume-ctrl-btn--primary" aria-label="Download PDF">
-          <DownloadIcon /> Download PDF
-        </button>
+        <div className="flex items-center gap-2">
+          <button onClick={() => window.print()} className="resume-ctrl-btn" aria-label="Print resume">
+            <Printer size={16} />
+          </button>
+          <a href="/Sandeep-Pokharel-Resume.pdf" download="Sandeep-Pokharel-Resume.pdf" className="resume-ctrl-btn resume-ctrl-btn--primary">
+            <DownloadIcon /> Download PDF
+          </a>
+        </div>
       </div>
 
       {/* ── Scrollable resume container ─────────────────────────────────────────── */}

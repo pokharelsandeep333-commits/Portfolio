@@ -1,3 +1,5 @@
+import { ArrowUp } from 'lucide-react'
+import { scrollBehavior } from '../hooks/useMotion'
 import { about } from '../data/skills'
 
 export default function Footer() {
@@ -5,7 +7,6 @@ export default function Footer() {
     <footer
       className="relative py-10 px-5 sm:px-6 border-t border-white/5"
       style={{
-        background: '#030c18',
         paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))',
       }}
     >
@@ -14,7 +15,7 @@ export default function Footer() {
           <span className="font-outfit font-bold text-white">
             Sandeep<span className="text-dsuGold">.</span>
           </span>
-          <span className="text-white/35 text-xs font-inter">
+          <span className="text-white/60 text-xs font-inter">
             · Built with Vite · React · GSAP · Tailwind CSS
           </span>
         </div>
@@ -22,7 +23,7 @@ export default function Footer() {
         <div className="flex items-center gap-5">
           <a
             href={`mailto:${about.contact.email}`}
-            className="text-white/30 hover:text-dsuGold transition-colors"
+            className="text-white/70 hover:text-dsuGold transition-colors"
             aria-label="Email Sandeep"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -34,7 +35,7 @@ export default function Footer() {
             href={about.contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/30 hover:text-dsuGold transition-colors"
+            className="text-white/70 hover:text-dsuGold transition-colors"
             aria-label="Sandeep on LinkedIn"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -45,7 +46,7 @@ export default function Footer() {
             href={about.contact.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-white/30 hover:text-dsuGold transition-colors"
+            className="text-white/70 hover:text-dsuGold transition-colors"
             aria-label="Sandeep on GitHub"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -54,9 +55,12 @@ export default function Footer() {
           </a>
         </div>
 
-        <p className="text-white/35 text-xs font-inter">
+        <p className="text-white/60 text-xs font-inter">
           © {new Date().getFullYear()} Sandeep Pokharel
         </p>
+        <button className="flex items-center gap-2 text-sm hover:text-accent" onClick={() => document.body.scrollTo({ top: 0, behavior: scrollBehavior() })}>
+          Back to top <ArrowUp size={16} />
+        </button>
       </div>
     </footer>
   )

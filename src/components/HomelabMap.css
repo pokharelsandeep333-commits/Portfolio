@@ -163,3 +163,52 @@
   .lab-topology[data-services="route"] .lab-ingress { grid-template-columns: 1fr; }
 }
 @media print { #homelab { display: none !important; } }
+
+#homelab { --lab-muted: #b1b2cf; --lab-faint: #999bb9; --lab-body: #c5c5de; }
+#homelab .lab-heading { align-items: center; }
+#homelab .lab-heading p:not(.section-label) { font-size: 17px; max-width: 54ch; }
+.lab-snapshot { margin-top: 24px; }
+.hardware {
+  position: relative; display: grid; place-items: center; flex: 0 0 39%; height: 330px;
+  background: radial-gradient(ellipse closest-side, #7362de47, transparent);
+}
+.hardware::before {
+  content: ''; position: absolute; inset: 0; mask-image: radial-gradient(ellipse, black, transparent 70%);
+  background: radial-gradient(circle, #e6e0ff6b 1px, transparent 1.3px) center / 16px 16px;
+}
+.rack-view { perspective: 1050px; transform: rotateX(0deg); }
+.rack, .blade, .rack-view { width: 219px; height: 166px; transform-style: preserve-3d; }
+.rack { transform: rotateX(58deg) rotateZ(-32deg); }
+.blade { position: absolute; }
+.blade:first-child { transform: translateZ(-44px); }
+.blade:last-child { transform: translateZ(44px); }
+.lid, .ports, .vents { position: absolute; border: 1px solid #eae1ffa6; border-radius: 4px; }
+.lid {
+  inset: 0; display: grid; place-items: center;
+  background: linear-gradient(135deg, #262447 12%, #746baf 62%, #292542);
+  box-shadow: inset 0 0 0 6px #252035, inset 0 0 0 7px #c4bcff75, inset 0 -4px 28px #b3aaff82;
+}
+.ports {
+  height: 32px; width: 100%; top: 100%; transform-origin: top; transform: rotateX(-90deg);
+  display: flex; gap: 9px; align-items: center; padding-inline: 15px;
+  background: linear-gradient(110deg,#807abb,#302c52 20%,#19192f 73%,#61568c);
+  box-shadow: 0 4px 9px -4px var(--light), inset 0 1px var(--light);
+}
+.ports::after, .vents::after {
+  content: ''; flex: 1; margin-left: 12px; height: 14px; border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #080817 0 3px, #dcd2ff36 4px 5px);
+}
+.vents {
+  display: flex; align-items: center; padding-inline: 6px 18px; left: 100%; top: 0;
+  width: 166px; height: 32px; transform-origin: left top; transform: rotateZ(90deg) rotateX(-90deg);
+  background: linear-gradient(100deg,#080817,#262240 74%,#504782);
+}
+.ports i { width: 6px; height: 6px; border-radius: 100%; background: var(--light); box-shadow: 0 0 8px var(--light); }
+.ports i:first-child { background: #86ffdf; }
+.ports i:last-child { animation: blink-led 2s infinite alternate; }
+@keyframes blink-led { 35%, 87% { opacity: .32; } 58% { opacity: 1; } }
+@container (max-width: 900px) {
+  .hardware { width: 100%; flex-basis: 260px; }
+  .rack-view { transform: scale(.8); }
+  #homelab .lab-heading { align-items: flex-start; }
+}

@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { useMotion, toggleMotion } from '../hooks/useMotion'
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { homelab, labDelivery, labGroups, labNodes, labRoutes } from '../data/homelab'
 import './HomelabMap.css'
@@ -149,10 +151,53 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
   )
 }
 
+// The three planes illustrate services sharing one physical host.
+function ServerStack({ motion, color }) {
+  const scene = useRef(null)
+  useLayoutEffect(() => {
+    if (!motion) return
+    const context = gsap.context(() => {
+      const scrollTrigger = {
+        trigger: scene.current, start: 'top bottom', end: 'bottom 22%', scrub: .5,
+      }
+      gsap.fromTo('.rack', { rotationZ: -53 }, { rotationZ: -20, ease: 'none', scrollTrigger })
+      gsap.fromTo('.blade', { z: i => (i - 1) * 105 }, {
+        z: i => (i - 1) * 39, ease: 'power2.out', scrollTrigger,
+      })
+    }, scene)
+    return () => context.revert()
+  }, [motion])
+  return (
+    <div ref={scene} className="hardware" style={{ '--light': color }} aria-hidden="true">
+      <div className="rack-view">
+        <div className="rack">
+          {[0, 1, 2].map(i => (
+            <div className="blade" key={i}>
+              <div className="lid">{i === 2 && <img alt="" src="/favicon.svg" width="65" />}</div>
+              <div className="ports"><i /><i /><i /></div>
+              <div className="vents" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function HomelabMap() {
   const [routeId, setRouteId] = useState('web')
   const [selected, setSelected] = useState('vm')
-  const [motion, setMotion] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const siteMotion = useMotion()
+  const [flow, setFlow] = useState(true)
+  const motion = siteMotion && flow
+  function toggleFlow() {
+    if (!siteMotion) {
+      toggleMotion()
+      setFlow(true)
+    } else {
+      setFlow(value => !value)
+    }
+  }
   const [inView, setInView] = useState(false)
   const [showAll, setShowAll] = useState(false) // Phones only: see HomelabMap.css
   // The first route waits until the map itself is on screen, then draws once.
@@ -201,8 +246,13 @@ export default function HomelabMap() {
       <div className="section-divider lab-divider" />
       <div className="lab-container">
         <header className="lab-heading">
-          <div><p className="section-label">Homelab</p><h2 id={`${instanceId}-heading`} className="section-heading">{homelab.heading}<br />{' '}<span>{homelab.headingAccent}</span></h2><p>{homelab.intro}</p></div>
-          <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
+          <div>
+            <p className="section-label">Homelab</p>
+            <h2 id={`${instanceId}-heading`} className="section-heading">{homelab.heading}<br />{' '}<span>{homelab.headingAccent}</span></h2>
+            <p>{homelab.intro}</p>
+            <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
+          </div>
+          <ServerStack motion={siteMotion} color={route.id === 'web' ? 'var(--accent)' : route.color} />
         </header>
 
         <div className="lab-explorer" style={{ '--lab-route': route.id === 'web' ? 'var(--accent)' : route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>
@@ -210,7 +260,7 @@ export default function HomelabMap() {
             <div className="lab-route-controls" role="group" aria-label="Trace an infrastructure route">
               {labRoutes.map(item => <button key={item.id} type="button" aria-pressed={routeId === item.id} onClick={() => selectRoute(item.id)}><LabIcon name={item.icon} size={17} />{item.label}</button>)}
             </div>
-            <button type="button" className="lab-motion" aria-pressed={!motion} onClick={() => setMotion(value => !value)}><LabIcon name={motion ? 'pause' : 'resume'} size={15} />{motion ? 'Pause flow' : 'Play flow'}</button>
+            <button type="button" className="lab-motion" aria-pressed={!motion} onClick={toggleFlow}><LabIcon name={motion ? 'pause' : 'resume'} size={15} />{motion ? 'Pause flow' : 'Play flow'}</button>
           </div>
 
           <div className="lab-route-description" role="status">

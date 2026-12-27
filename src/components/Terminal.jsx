@@ -1,3 +1,4 @@
+import { scrollBehavior } from '../hooks/useMotion'
 import { useState, useRef, useEffect } from 'react';
 import ChatPanel from './ChatPanel'
 import { CHAT_CONTEXT_MESSAGES, CHAT_MESSAGE_CHARACTERS } from '../data/chatLimits.js';
@@ -61,7 +62,7 @@ const Terminal = ({ isOpen, onClose, modal }) => {
     const list = messagesRef.current;
     const answer = messages.at(-1)?.role === 'bot' && list?.querySelector('.chat-answer:last-child')
     const top = answer ? answer.offsetTop - 18 : list?.scrollHeight
-    list?.scrollTo?.({ top: messages.length === 1 ? 0 : top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    list?.scrollTo?.({ top: messages.length === 1 ? 0 : top, behavior: scrollBehavior() });
   }, [messages, isLoading]);
 
   // The drawer is always mounted and only translated off-canvas, so `autoFocus`

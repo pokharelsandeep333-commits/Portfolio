@@ -1,3 +1,4 @@
+import { useMotion } from '../hooks/useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { experience, education } from '../data/skills'
@@ -8,8 +9,9 @@ export default function Experience() {
   const timelineRef = useRef(null)
   const lineRef = useRef(null)
 
+  const motion = useMotion()
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!motion) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -54,7 +56,7 @@ export default function Experience() {
     }, sectionRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [motion])
 
   return (
     <section
@@ -64,7 +66,7 @@ export default function Experience() {
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
-      <div className="max-w-5xl mx-auto">
+      <div className="career mx-auto">
         {/* Header */}
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Background</p>
@@ -154,7 +156,7 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
       </div>
 
       {/* Card */}
-      <div className="glass-card p-5 sm:p-6">
+      <div className="milestone">
         {/* Top row */}
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
@@ -173,7 +175,7 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
           </div>
         </div>
 
-        {/* Gold rule */}
+        {/* Divider */}
         <div className="h-px bg-gradient-to-r from-accent/30 to-transparent mb-4" />
 
         {/* Bullets */}

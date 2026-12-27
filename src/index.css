@@ -27,21 +27,21 @@ body {
 
   --font-display: 'Outfit Variable', sans-serif;
   --font-body: 'Inter Variable', sans-serif;
-  --accent-rgb: 255 199 44;
+  --accent-rgb: 185 173 255;
   --accent: rgb(var(--accent-rgb));
-  --accent-hover: #ffda70;
-  --accent-ink: #001a3d;
-  --surface-rgb: 10 22 40;
-  --canvas-rgb: 5 14 31;
-  --panel-rgb: 0 45 98;
-  --message-end: #d4a017;
-  --lab-node-bg: #0d1a2d;
-  --lab-selected-bg: #16263b;
-  --clr-bg: #050e1f;
-  --clr-surface: #0a1628;
+  --accent-hover: #d3ccff;
+  --accent-ink: #14102b;
+  --surface-rgb: 21 23 43;
+  --canvas-rgb: 9 10 22;
+  --panel-rgb: 32 33 62;
+  --message-end: #a08ef5;
+  --lab-node-bg: #17182f;
+  --lab-selected-bg: #262549;
+  --clr-bg: #090a16;
+  --clr-surface: #101125;
   --clr-border: rgba(255, 255, 255, 0.08);
   --clr-text: #e8edf5;
-  --clr-muted: #8899b4;
+  --clr-muted: #a6a7c2;
 }
 
 /* ============================================================
@@ -67,22 +67,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================================
-   CUSTOM SCROLLBAR
-   ============================================================ */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--accent-ink);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-hover);
-}
+/* Keep wheel, touch and keyboard scrolling on every surface. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 /* ============================================================
    SELECTION
@@ -564,33 +551,13 @@ body.chat-open {
 @media (min-width: 1024px) {
   body { --drawer-width: clamp(344px, 32vw, 448px); }
   body.chat-open .page-shell { width: calc(100% - var(--drawer-width)); }
-  body.chat-open .navbar-pill {
-    left: calc((100% - var(--drawer-width)) / 2);
-    max-width: calc(100% - var(--drawer-width) - 2rem);
-    gap: clamp(.5rem, calc(6vw - 54px), 1.5rem);
-    padding-inline: 1rem;
-  }
-  /* Leave the moving portrait visible up to the incoming drawer edge. */
-  body.chat-open #hero, body.chat-open .hero-scene { overflow: visible; }
-}
-@media (min-width: 1024px) and (max-width: 1350px) {
-  .chat-open #skills .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .chat-open #skills .grid > .sm\:col-span-2 { grid-column: 1 / -1; }
-  .chat-open #about .grid, .chat-open #contact .grid { gap: 1.5rem; }
-  .chat-open .skill-chip { white-space: normal; }
-  .chat-open .hero-content { left: 2rem; max-width: calc(58cqw - 3vw - 3rem); }
-  .chat-open .hero-ctas { gap: 10px; }
-  .chat-open .hero-ctas button { gap: 7px; padding-inline: 14px; font-size: 13px; }
-  .chat-open .hero-ctas button svg { width: 14px; }
+  body.chat-open .topbar { width: calc(100% - var(--drawer-width)); }
 }
 @media (max-width: 1023px) {
   body.chat-open { overflow: hidden; }
   .page-shell { transition: transform calc(var(--slide-ms) * 1ms) var(--slide-ease); }
   body.chat-open .page-shell { transform: translateX(calc(-1 * var(--drawer-width))); }
-  body.chat-open .navbar-pill { visibility: hidden; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-shell { transition: none; }
+  body.chat-open .topbar { visibility: hidden; }
 }
 .chat-drawer {
   height: 100vh;
@@ -630,7 +597,7 @@ body.chat-open .chat-drawer {
     to bottom,
     rgb(var(--accent-rgb) / 0) 0%,
     rgb(var(--accent-rgb) / 0.9) 45%,
-    #fff3c4 55%,
+    #faf7ff 55%,
     rgb(var(--accent-rgb) / 0) 100%
   );
   box-shadow: 0 0 12px 1px rgb(var(--accent-rgb) / 0.45);

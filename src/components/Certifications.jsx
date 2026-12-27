@@ -1,3 +1,4 @@
+import { useMotion } from '../hooks/useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { certifications } from '../data/skills'
@@ -14,8 +15,9 @@ export default function Certifications() {
   const headingRef = useRef(null)
   const gridRef    = useRef(null)
 
+  const motion = useMotion()
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!motion) return
     if (!certifications || certifications.length === 0) return
 
     const ctx = gsap.context(() => {
@@ -41,7 +43,7 @@ export default function Certifications() {
     }, sectionRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [motion])
 
   if (!certifications || certifications.length === 0) return null
 

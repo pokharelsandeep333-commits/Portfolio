@@ -4,67 +4,55 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MagneticButton from './MagneticButton'
 import { MOBILE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 
+import { ArrowUpRight, Pause, Play, Sparkles, Globe2, Mail } from 'lucide-react'
+import { about } from '../data/skills'
+import { NightSky, Orbit } from './NightSky'
+import { useMotion, toggleMotion, scrollBehavior } from '../hooks/useMotion'
+
+const localTime = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+})
+
+function HomeTime() {
+  const [time, setTime] = useState(() => localTime.format())
+  useEffect(() => {
+    const timer = setInterval(() => setTime(localTime.format()), 10000)
+    return () => clearInterval(timer)
+  }, [])
+  return <span className="local"><Globe2 size={16} /> Madison, SD <i /> {time}</span>
+}
+
 export default function Hero({ onToggleTerminal }) {
   const sectionRef = useRef(null)
-  const mediaRef = useRef(null)
   const videoRef = useRef(null)
-  const veilRef = useRef(null)
-  const powerlineRef = useRef(null)
-  const contentRef = useRef(null)
-  const scrollIndRef = useRef(null)
-
-  const isMobile = useMediaQuery(MOBILE_QUERY)
   const [videoFailed, setVideoFailed] = useState(false)
-  // Motion plays whatever the visitor's reduced-motion setting (Sandeep's call).
-  // Desktop shows the video's poster (its first frame) from the first paint, so
-  // the poster is the Largest Contentful Paint. Revealing the video only once
-  // it played made the 1.6 MB MP4 the LCP element (about 11s on the live site).
+  const motion = useMotion()
+  const isMobile = useMediaQuery(MOBILE_QUERY)
   const useVideo = !isMobile && !videoFailed
 
   useLayoutEffect(() => {
+    const ready = () => window.dispatchEvent(new Event('portfolio:hero-ready'))
+    if (!motion) {
+      ready()
+      return
+    }
     let cancelled = false
     let frame
     const ctx = gsap.context(() => {
-      const copy = contentRef.current.children
+      const scrollTrigger = {
+        trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: .45,
+      }
+      gsap.to('.stars', { yPercent: 23, ease: 'none', scrollTrigger })
+      gsap.to('.hero-scene', { yPercent: 18, ease: 'none', scrollTrigger })
+      gsap.to('.orbit', { rotation: 24, ease: 'none', scrollTrigger })
+      gsap.to('.ridge', { yPercent: -7, ease: 'none', scrollTrigger })
+      const boot = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' }, onComplete: ready })
+      boot.fromTo('.hero-content > *', { y: 26, opacity: 0 },
+        { y: 0, opacity: 1, duration: .86, stagger: .105 }, 0)
+        .fromTo('.hero-media', { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: 1.3 }, 0)
+        .fromTo('.orbit', { opacity: 0 }, { opacity: 1, duration: 1.15 }, .26)
+        .fromTo('.hero-base', { opacity: 0 }, { opacity: 1, duration: .6 }, .62)
 
-      gsap.to(mediaRef.current, {
-        yPercent: 12,
-        opacity: 0.25,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      })
-
-      const boot = gsap.timeline({
-        paused: true,
-        defaults: { ease: 'power2.out' },
-        onComplete: () => {
-          gsap.set(veilRef.current, { display: 'none' })
-          window.dispatchEvent(new Event('portfolio:hero-ready'))
-        },
-      })
-
-      boot
-        .set(veilRef.current, { autoAlpha: 1, display: 'block' })
-        .set(copy, { y: 45, opacity: 0 })
-        .set(scrollIndRef.current, { opacity: 0 })
-        .fromTo(
-          powerlineRef.current,
-          { scaleX: 0, scaleY: 1, opacity: 1 },
-          { scaleX: 1, duration: 0.55, ease: 'power3.inOut' },
-          0.1,
-        )
-        .to(powerlineRef.current, { scaleY: 60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.6)
-        .to(veilRef.current, { autoAlpha: 0, duration: 0.55 }, 0.7)
-        .to(copy, { y: 0, opacity: 1, duration: 1, stagger: 0.12, ease: 'power3.out' }, 0.9)
-        .to(scrollIndRef.current, { opacity: 1, duration: 0.7 }, 1.5)
-
-      // Font swaps and the other sections' ScrollTriggers can force a full
-      // page layout. Finish that work before the gold line starts moving.
       Promise.resolve(document.fonts?.ready).then(() => {
         if (cancelled) return
         frame = requestAnimationFrame(() => {
@@ -82,12 +70,16 @@ export default function Hero({ onToggleTerminal }) {
       cancelAnimationFrame(frame)
       ctx.revert()
     }
-  }, [])
+  }, [motion])
 
   useEffect(() => {
     const video = videoRef.current
     if (!useVideo || !video || typeof IntersectionObserver === 'undefined') return
 
+    if (!motion) {
+      video.pause()
+      return
+    }
     let heroInView = true
     let active = true
 
@@ -121,21 +113,15 @@ export default function Hero({ onToggleTerminal }) {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       video.pause()
     }
-  }, [useVideo])
+  }, [useVideo, motion])
 
-  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
 
   return (
-    <section
-      id="hero"
-      ref={sectionRef}
-      className="hero-section relative flex items-center justify-center overflow-hidden"
-      aria-label="Hero section"
-    >
+    <section id="hero" ref={sectionRef} className="hero-section" aria-label="Hero section">
+      <NightSky />
       <div className="hero-scene" aria-hidden="true">
-        <div className="hero-gradient" />
-
-        <div ref={mediaRef} className="hero-media">
+        <Orbit />
+        <div className="hero-media">
           {!useVideo && (
             <div className="hero-portrait hero-portrait--static">
               <img
@@ -157,7 +143,7 @@ export default function Hero({ onToggleTerminal }) {
             <video
               ref={videoRef}
               className="hero-video"
-              autoPlay
+              autoPlay={motion}
               muted
               loop
               playsInline
@@ -169,97 +155,46 @@ export default function Hero({ onToggleTerminal }) {
             </video>
           )}
         </div>
+        <Orbit front />
       </div>
-
-      <div aria-hidden="true" className="hero-ramp absolute inset-0 pointer-events-none" style={{ zIndex: 1 }} />
-
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 right-0 h-32 sm:h-52 pointer-events-none"
-        style={{ zIndex: 2, background: 'linear-gradient(to bottom, transparent, #050e1f)' }}
-      />
-
-      <div ref={contentRef} className="hero-content flex flex-col items-start text-left">
-        <p className="section-label justify-start mb-3 sm:mb-4">
-          IT Support Desk · Cyber Ops @ DSU · Madison, SD
+      <div className="ridge" aria-hidden="true" />
+      <div className="hero-content">
+        <p className="availability"><span /> Open to internships</p>
+        <h1 className="hero-name">Sandeep <br />Pokharel<span>.</span></h1>
+        <p className="hero-tagline">
+          I study Cyber Operations and work in IT support at Dakota State University.
+          After hours, I build apps and run a home SOC on my own servers.
         </p>
-
-        <h1 className="hero-name font-outfit font-black text-white leading-none mb-2">
-          Sandeep{' '}
-          <span
-            style={{
-              background: 'linear-gradient(135deg, #FFC72C 0%, #ffe27a 50%, #FFC72C 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text',
-            }}
-          >
-            Pokharel
-          </span>
-        </h1>
-
-        <p className="hero-tagline font-inter text-white/65 mt-4 mb-8 sm:mt-5 sm:mb-10 max-w-xl leading-relaxed">
-          IT Support Technician at DSU. After work I build apps on my own servers and run a home SOC that watches them.
-        </p>
-
-        <div className="hero-ctas flex flex-wrap gap-3 sm:gap-4 mt-2 justify-start">
-          <MagneticButton as="button" onClick={() => scrollTo('projects')} className="btn-primary" id="hero-cta-projects">
-            View My Work
-            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+        <div className="hero-ctas">
+          <MagneticButton as="button" id="hero-cta-projects" className="btn-primary"
+            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: scrollBehavior() })}>
+            View my work <ArrowUpRight size={19} />
           </MagneticButton>
-
-          <MagneticButton
-            as="button"
-            onClick={onToggleTerminal}
-            id="hero-cta-chat"
-            className="btn-outline group relative overflow-hidden"
-            style={{
-              borderColor: 'rgba(255,199,44,0.5)',
-              color: 'var(--accent)',
-              boxShadow: '0 0 20px rgba(255,199,44,0.15)',
-              background: 'rgba(10,25,47,0.4)',
-            }}
-          >
-            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-[rgba(255,199,44,0.1)] to-transparent group-hover:translate-x-full duration-1000 -translate-x-full transition-transform" />
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="drop-shadow-[0_0_8px_rgba(255,199,44,0.8)]">
-              <path d="M12 2.5 L14.4 9.6 L21.5 12 L14.4 14.4 L12 21.5 L9.6 14.4 L2.5 12 L9.6 9.6 Z" />
-            </svg>
-            Chat with Digital Sandeep
+          <MagneticButton as="button" id="hero-cta-chat" className="btn-outline"
+            aria-label="Chat with Digital Sandeep" onClick={onToggleTerminal}>
+            <Sparkles size={18} /> Ask my AI
           </MagneticButton>
         </div>
       </div>
-
-      <div
-        ref={scrollIndRef}
-        className="hero-scroll-hint absolute left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 z-10"
-        style={{ opacity: 0 }}
-        onClick={(event) => { event.stopPropagation(); scrollTo('about') }}
-        role="button"
-        aria-label="Scroll to about section"
-        tabIndex={0}
-        onKeyDown={(event) => event.key === 'Enter' && scrollTo('about')}
-      >
-        <span className="font-outfit text-white/25 text-xs tracking-widest uppercase">Scroll</span>
-        {[0, 0.15, 0.3].map((delay, index) => (
-          <svg
-            key={index}
-            className="animate-scroll-bounce"
-            style={{ animationDelay: `${delay}s`, opacity: 1 - index * 0.3, marginTop: index === 0 ? 0 : -5 }}
-            width="13"
-            height="7"
-            viewBox="0 0 14 8"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M1 1l6 6 6-6" stroke="#FFC72C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        ))}
-      </div>
-
-      <div ref={veilRef} className="hero-veil" aria-hidden="true">
-        <div ref={powerlineRef} className="hero-powerline" />
+      <div className="hero-base">
+        <div className="socials">
+          <a href={about.contact.github} aria-label="GitHub" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" width="20" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+            </svg>
+          </a>
+          <a href={about.contact.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" width="19" fill="currentColor" aria-hidden="true">
+              <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2zM4 6a2 2 0 100-4 2 2 0 000 4z"/>
+            </svg>
+          </a>
+          <a href={`mailto:${about.contact.email}`} aria-label="Email"><Mail size={20} /></a>
+        </div>
+        <HomeTime />
+        <button className="motion-control" onClick={toggleMotion} title={motion ? 'Pause site animations' : 'Play site animations'}
+          aria-label={motion ? 'Pause site animations' : 'Play site animations'}>
+          {motion ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+        </button>
       </div>
     </section>
   )

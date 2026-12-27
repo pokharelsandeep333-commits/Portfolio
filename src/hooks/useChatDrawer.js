@@ -1,3 +1,4 @@
+import { motionEnabled } from './useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useMediaQuery } from './useMediaQuery'
@@ -7,8 +8,8 @@ import { useMediaQuery } from './useMediaQuery'
 // positions. Keep the GSAP scroll transforms on those elements untouched.
 const layers = [
   '.hero-video', '.hero-portrait', '.hero-name', '.hero-content > p',
-  '.hero-ctas > button', '.hero-scroll-hint',
-  '.page-shell > section:not(#hero) > div:last-child', 'footer > div', '.navbar-pill',
+  '.hero-ctas > button', '.hero-base', '.orbit',
+  '.page-shell > section:not(#hero) > div:last-child', 'footer > div', '.monogram img', '#section-links', '.top-actions button',
 ].join(', ')
 
 export function useChatDrawer(open) {
@@ -18,7 +19,7 @@ export function useChatDrawer(open) {
   useLayoutEffect(() => {
     const body = document.body
     const changed = body.classList.contains('chat-open') !== open
-    const animate = changed && !compact && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animate = changed && !compact && motionEnabled()
     const entries = animate ? Array.from(document.querySelectorAll(layers), element => ({
       element, from: element.getBoundingClientRect(),
     })).filter(({ from }) => from.bottom > 0 && from.top < innerHeight && from.width) : []
@@ -44,10 +45,10 @@ export function useChatDrawer(open) {
     }))
     for (const { element, from, to } of targets) {
       if (!to.width || !to.height) continue
-      const center = element.matches('section:not(#hero) > div, footer > div, .navbar-pill')
+      const center = element.matches('section:not(#hero) > div, footer > div')
       const dx = from.left - to.left + (center ? (from.width - to.width) / 2 : 0)
       const dy = from.top - to.top
-      const scale = element.matches('.hero-video, .hero-portrait, .hero-name')
+      const scale = element.matches('.hero-video, .hero-portrait, .hero-name, .orbit')
         ? from.height / to.height : 1
       if (!dx && !dy && scale === 1) continue
       animations.current.push(element.animate([
