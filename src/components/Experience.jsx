@@ -1,4 +1,3 @@
-import { isScrollcraft } from '../view'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { experience, education } from '../data/skills'
@@ -68,9 +67,9 @@ export default function Experience() {
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          {!isScrollcraft && <p className="section-label">Background</p>}
+          <p className="section-label">Background</p>
           <h2 className="section-heading">
-            Experience &amp; {isScrollcraft ? <>education<span>.</span></> : <span>Education</span>}
+            Experience &amp; <span>Education</span>
           </h2>
         </div>
 

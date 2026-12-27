@@ -21,7 +21,7 @@ const makeGreeting = () => [{ role: 'bot', content: GREETING_TEXT }];
 
 const modelLabel = (id) => CHAT_MODELS.find((option) => option.id === id)?.label ?? 'another model';
 
-const Terminal = ({ isOpen, onClose }) => {
+const Terminal = ({ isOpen, onClose, modal }) => {
   const [messages, setMessages] = useState(() => {
     try {
       const saved = localStorage.getItem('chatHistory');
@@ -80,7 +80,7 @@ const Terminal = ({ isOpen, onClose }) => {
       // clicking the page already moved focus elsewhere — stealing it back
       // would be its own annoyance.
       if (panelRef.current?.contains(document.activeElement)) {
-        restoreFocusRef.current.focus?.();
+        restoreFocusRef.current.focus?.({ preventScroll: true });
       }
       restoreFocusRef.current = null;
     }
@@ -143,7 +143,7 @@ const Terminal = ({ isOpen, onClose }) => {
     }
   };
 
-  return <ChatPanel {...{ isOpen, onClose, messages, clearChat, isLoading, sendMessage,
+  return <ChatPanel {...{ isOpen, onClose, modal, messages, clearChat, isLoading, sendMessage,
     model, setModel, input, setInput, inputRef, messagesRef, panelRef }}
     questions={STARTER_QUESTIONS} />
 };

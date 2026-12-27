@@ -1,4 +1,3 @@
-import ClassicHero from '../classic/Hero'
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import Hero from './Hero'
@@ -61,20 +60,14 @@ describe('Hero media', () => {
     expect(video).toHaveAttribute('autoplay')
     expect(video).toHaveAttribute('loop')
     expect(video).toHaveAttribute('playsinline')
-    expect(video).toHaveAttribute('poster', '/scrollcraft-poster.webp')
-    expect(video.querySelector('source')).toHaveAttribute('src', '/scrollcraft-portrait.mp4')
+    expect(video).toHaveAttribute('poster', '/hero-static-lightning-poster.webp')
+    expect(video.querySelector('source')).toHaveAttribute('src', '/hero-static-lightning.mp4')
     expect(video.muted).toBe(true)
   })
 
-  it('plays the cropped silent loop on phones in Scrollcraft', () => {
+  it('uses the static portrait on phones without mounting the video', () => {
     mockMediaQueries({ mobile: true })
-    const { container } = render(<Hero />)
-    expect(container.querySelector('video source')).toHaveAttribute('src', '/scrollcraft-portrait.mp4')
-  })
-
-  it('keeps the static phone portrait for Classic', () => {
-    mockMediaQueries({ mobile: true })
-    const { container } = render(<ClassicHero onToggleTerminal={vi.fn()} />)
+    const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
 
     expect(container.querySelector('video')).not.toBeInTheDocument()
     expect(container.querySelector('img[src="/hero-portrait.webp"]')).toBeInTheDocument()
@@ -85,16 +78,6 @@ describe('Hero media', () => {
     const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
 
     expect(container.querySelector('video')).toBeInTheDocument()
-    expect(container.querySelector('video')).not.toHaveAttribute('autoplay')
-    expect(window.HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
-  })
-
-  it('lets the visitor pause and resume the portrait', () => {
-    const { getByRole } = render(<Hero onToggleTerminal={vi.fn()} />)
-    fireEvent.click(getByRole('button', { name: 'Pause portrait' }))
-    expect(window.HTMLMediaElement.prototype.pause).toHaveBeenCalled()
-    fireEvent.click(getByRole('button', { name: 'Play portrait' }))
-    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalledOnce()
   })
 
   it('does not mark playback failed when pausing interrupts a play request', async () => {
@@ -150,17 +133,7 @@ describe('Hero media', () => {
     expect(play).toHaveBeenCalledTimes(2)
   })
 
-  it('offers manual playback when autoplay requires a tap', async () => {
-    vi.mocked(window.HTMLMediaElement.prototype.play).mockRejectedValueOnce(
-      new DOMException('User gesture required', 'NotAllowedError'),
-    )
-    const { findByRole } = render(<Hero />)
-    act(() => observerCallback([{ isIntersecting: true }]))
-    fireEvent.click(await findByRole('button', { name: 'Play portrait' }))
-    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(2)
-  })
-
-  it('falls back on a playback error', async () => {
+  it('falls back when autoplay is rejected', async () => {
     vi.mocked(window.HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error('blocked'))
     const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
 

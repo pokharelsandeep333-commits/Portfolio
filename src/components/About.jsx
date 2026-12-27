@@ -1,4 +1,3 @@
-import { isScrollcraft } from '../view'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { about } from '../data/skills'
@@ -50,11 +49,11 @@ export default function About() {
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">About Me</p>
           <h2 className="section-heading">
-            {isScrollcraft ? <>From Kathmandu<br />to <span>Madison.</span></> : <>A little <span>background</span></>}
+            A little <span>background</span>
           </h2>
         </div>
 
-        <div className={isScrollcraft ? 'about-spread' : 'grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14'}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
           {/* Left — Bio + Tags */}
           <div>
             <div ref={bioRef} className="space-y-5">
@@ -80,8 +79,8 @@ export default function About() {
           {/* Right — Detail cards */}
           <div ref={cardsRef} className="space-y-3">
             {about.details.map((d) => (
-              <div key={d.label} className={isScrollcraft ? 'detail-row' : 'glass-card px-5 py-4 flex items-center gap-5'}>
-                {!isScrollcraft && <div className="w-1 h-10 rounded-full bg-accent flex-shrink-0 opacity-70" />}
+              <div key={d.label} className="glass-card px-5 py-4 flex items-center gap-5">
+                <div className="w-1 h-10 rounded-full bg-accent flex-shrink-0 opacity-70" />
                 <div className="min-w-0">
                   <p className="text-white/60 text-xs font-body uppercase tracking-widest mb-0.5">{d.label}</p>
                   {/* Wraps rather than truncating — longer role titles were losing their tail to the ellipsis */}

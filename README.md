@@ -15,11 +15,10 @@ I study Cyber Operations at Dakota State University and work there as an IT Supp
 
 ## 🧭 Inside the portfolio
 
-The footer’s **Design** switch links to two layouts. The main URL opens **Classic**. Use [Scrollcraft](https://sandeeppokharel.com.np/?view=scrollcraft) for the charcoal and orange redesign. Each layout loads its own navigation, hero, skills, fonts and styles. Both share the same portfolio data, résumé, contact form and chat API.
-
 - In **Homelab → Backups**, select **Cloudflare R2**. My weekly backup lives on the same laptop as the VM. The nightly copy in R2 is the one I can restore if I lose the laptop. Select **Security events** to trace alerts through Wazuh.
+- Open **Digital Sandeep** with the chat button or `Ctrl + \`. The page moves aside while you chat. Pick a Gemini model in the composer. Press Escape to close the picker or chat.
 - Ask **Digital Sandeep** “Why did you build ShiftSentry?” The assistant gets its project and experience details from the same files I edit for the site.
-- Under **Resume**, choose **Download PDF** to save a one-page resume with selectable text. Each project has room for a full walkthrough on the site and a shorter description on the resume.
+- Under **Resume**, choose **Download PDF** to save a one-page resume with selectable text. A [direct download](https://sandeeppokharel.com.np/Sandeep-Pokharel-Resume.pdf) is generated from the same data at build time. Each project has room for a full walkthrough on the site and a shorter description on the resume.
 
 ## 🧰 Selected projects
 
@@ -42,9 +41,7 @@ flowchart LR
     chat -->|Generate reply| gemini["Google Gemini"]
 ```
 
-Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. Classic uses a WebP portrait on phones. Scrollcraft plays a smaller cut of the same loop on phones and desktops. The control below the portrait pauses or resumes motion. Reduced motion and autoplay restrictions leave the play button available.
-
-Scrollcraft includes project filters, expandable build notes and a core skills switch. Its résumé viewer links to a [one-page PDF](https://sandeeppokharel.com.np/Sandeep-Pokharel-Resume.pdf) generated from portfolio data by [the Vite plugin](tools/resume.js). The build checks that the print copy still fits. Classic keeps the browser print dialog. Both layouts share the chat controls and saved conversation.
+Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. Phones download a WebP portrait instead.
 
 The Node API runs beside the static site on SandeepCloud. Nginx supplies the visitor address. Private Redis admits 10 requests per rolling minute per IP and counts each question sent to Gemini once against daily budgets. If Redis is unavailable, the API returns 503 and the static site still works. Published project overviews and selected starter questions can be answered from portfolio data. Other questions send up to 16 recent messages to Gemini with an 800-token output cap.
 

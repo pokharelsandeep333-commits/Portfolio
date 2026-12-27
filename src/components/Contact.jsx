@@ -1,11 +1,10 @@
-import { isScrollcraft } from '../view'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { about } from '../data/skills'
 import MagneticButton from './MagneticButton'
 
 // ─── Social / location link cards (email card removed per design update) ──────
-const linkStyle = isScrollcraft ? 'contact-link py-4' : 'glass-card px-5 py-4'
+const linkStyle = 'glass-card px-5 py-4'
 const LINKS = [
   {
     id: 'linkedin-link',
@@ -51,18 +50,6 @@ export default function Contact() {
 
   const [form, setForm]     = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState('idle')
-  const [copyLabel, setCopyLabel] = useState('Copy')
-
-  const handleEmailCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(about.contact.email)
-      setCopyLabel('Copied!')
-    } catch {
-      setCopyLabel('Select the address to copy')
-    }
-    setTimeout(() => setCopyLabel('Copy'), 2400)
-  }
-
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
@@ -130,8 +117,8 @@ export default function Contact() {
 
       <div className="max-w-6xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          {!isScrollcraft && <p className="section-label">Contact</p>}
-          <h2 className="section-heading">Let’s <span>connect{isScrollcraft && '.'}</span></h2>
+          <p className="section-label">Contact</p>
+          <h2 className="section-heading">Let’s <span>connect</span></h2>
           <p className="font-body text-white/65 text-base mt-3 max-w-lg">
             I'm looking for internships in SOC analysis, DevSecOps, cloud and DevOps, or
             network engineering. If you're working on something interesting, I'd like to
@@ -277,8 +264,6 @@ export default function Contact() {
                   >
                     {about.contact.email}
                   </a>
-                  {isScrollcraft && <button type="button" onClick={handleEmailCopy} aria-live="polite"
-                    className="ml-3 py-2 text-white underline underline-offset-4">{copyLabel}</button>}
                 </p>
               </form>
             )}

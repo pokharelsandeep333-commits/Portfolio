@@ -51,17 +51,19 @@ describe('Terminal UI', () => {
     render(<Terminal isOpen={true} />);
 
     const picker = screen.getByRole('combobox', { name: 'Model' });
-    expect(picker).toHaveValue('gemini-4-hydrogen');
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+    expect(picker).toHaveTextContent('Gemini 4 Hydrogen');
+    fireEvent.click(picker);
+    expect(screen.getAllByRole('option').map((option) => option.getAttribute('aria-label'))).toEqual([
       'Gemini 4 Hydrogen', 'Gemini 3.8 Flash', 'Gemini 3.6 Flash', 'Gemini 3.5 Flash-Lite',
     ]);
 
-    fireEvent.change(picker, { target: { value: 'gemini-3.8-flash' } });
+    fireEvent.click(screen.getByRole('option', { name: 'Gemini 3.8 Flash' }));
     fireEvent.click(screen.getByRole('button', { name: 'What have you built with AWS?' }));
     expect(picker).toBeDisabled();
     await screen.findByText('Couldn’t get a reply. Try again or choose another model.');
 
-    fireEvent.change(picker, { target: { value: 'gemini-3.5-flash-lite' } });
+    fireEvent.keyDown(picker, { key: 'End' });
+    fireEvent.keyDown(picker, { key: 'Enter' });
     const input = screen.getByRole('textbox');
     fireEvent.change(input, { target: { value: 'What did you build?' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -70,6 +72,22 @@ describe('Terminal UI', () => {
     const requests = globalThis.fetch.mock.calls.map(([, options]) => JSON.parse(options.body));
     expect(requests.map(({ model }) => model)).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
     expect(requests[1].messages).toContainEqual({ role: 'user', content: 'What have you built with AWS?' });
+  });
+
+  it('closes the model list first and keeps the previous choice on Escape', () => {
+    const close = vi.fn();
+    render(<Terminal isOpen onClose={close} />);
+    const picker = screen.getByRole('combobox');
+    fireEvent.keyDown(picker, { key: 'ArrowDown' });
+    fireEvent.keyDown(picker, { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { selected: true })).toHaveAccessibleName('Gemini 4 Hydrogen');
+    expect(picker).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Gemini 3.8 Flash' }).id);
+    fireEvent.keyDown(picker, { key: 'Escape' });
+    expect(picker).toHaveTextContent('Gemini 4 Hydrogen');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(close).not.toHaveBeenCalled();
+    fireEvent.keyDown(picker, { key: 'Escape' });
+    expect(close).toHaveBeenCalledOnce();
   });
 
   it('names the model that answered after a switch, keeps the note on reload and never sends it', async () => {

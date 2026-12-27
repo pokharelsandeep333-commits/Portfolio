@@ -1,6 +1,9 @@
-import { isScrollcraft } from './view'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { useChatDrawer } from './hooks/useChatDrawer'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import Skills from './components/Skills'
 import About from './components/About'
 import Experience from './components/Experience'
 import Projects from './components/Projects'
@@ -12,18 +15,11 @@ import Terminal from './components/Terminal'
 
 const HomelabMap = lazy(() => import('./components/HomelabMap'))
 
-export default function App({ layout }) {
-  const { Hero, Navbar, Skills } = layout
+export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false)
   const [isTerminalOpen, setIsTerminalOpen] = useState(false)
 
-  useEffect(() => {
-    if (isTerminalOpen) {
-      document.body.classList.add('chat-open')
-    } else {
-      document.body.classList.remove('chat-open')
-    }
-  }, [isTerminalOpen])
+  const chatTakesScreen = useChatDrawer(isTerminalOpen)
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -58,9 +54,12 @@ export default function App({ layout }) {
 
   const closeTerminal = useCallback(() => setIsTerminalOpen(false), [])
 
-  const toggleTerminal = useCallback(() => setIsTerminalOpen(open => !open), [])
+  const toggleTerminal = useCallback(event => {
+    event.stopPropagation()
+    setIsTerminalOpen(open => !open)
+  }, [])
 
-  // Keep the animated page mounted while the overlays change.
+  // Keep the animated page mounted when chat opens or closes.
   const page = useMemo(() => (
     <>
       {/* Site navigation */}
@@ -69,27 +68,27 @@ export default function App({ layout }) {
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
       <About />
-      {!isScrollcraft && <><Experience /><Skills /></>}
+      <Experience />
+      <Skills />
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
         <HomelabMap />
       </Suspense>
       <Projects />
-      {isScrollcraft && <><Experience /><Skills /></>}
       <Certifications />
       <Contact />
       <Footer />
     </>
-  ), [openResume, toggleTerminal, Hero, Navbar, Skills])
+  ), [openResume, toggleTerminal])
 
   return (
-    <div className={`min-h-screen text-white font-body ${isScrollcraft ? 'overflow-x-clip' : 'overflow-x-hidden'}`}>
+    <div className="min-h-screen text-white font-body overflow-x-clip">
 
-      <div className="page-shell w-full" inert={isResumeOpen || isTerminalOpen}>
+      <div className="page-shell w-full" inert={isResumeOpen || chatTakesScreen} onClick={closeTerminal}>
         {page}
       </div>
 
-      {/* Terminal Sidebar Modal */}
-      <Terminal isOpen={isTerminalOpen} onClose={closeTerminal} />
+      {/* Chat drawer */}
+      <Terminal isOpen={isTerminalOpen} modal={chatTakesScreen} onClose={closeTerminal} />
 
       {/* Dynamic resume modal — rendered on demand */}
       {isResumeOpen && <ResumeView onClose={closeResume} />}
