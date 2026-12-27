@@ -80,6 +80,27 @@ describe('Hero media', () => {
     expect(container.querySelector('video')).toBeInTheDocument()
   })
 
+  it('keeps manual pause independent of the system setting', () => {
+    mockMediaQueries({ reduceMotion: true })
+    const { getByRole, container } = render(<Hero />)
+    const video = container.querySelector('video')
+    fireEvent.click(getByRole('button', { name: 'Pause site animations' }))
+    expect(video).not.toHaveAttribute('autoplay')
+    expect(localStorage.getItem('portfolio-motion')).toBe('paused')
+    fireEvent.click(getByRole('button', { name: 'Play site animations' }))
+    expect(video).toHaveAttribute('autoplay')
+    expect(localStorage.getItem('portfolio-motion')).toBe('playing')
+  })
+
+  it('stops the sky effects when the phone portrait is off screen', () => {
+    mockMediaQueries({ mobile: true, reduceMotion: true })
+    const { container } = render(<Hero />)
+    act(() => observerCallback([{ isIntersecting: false }]))
+    expect(container.querySelector('#hero')).toHaveClass('offstage')
+    act(() => observerCallback([{ isIntersecting: true }]))
+    expect(container.querySelector('#hero')).not.toHaveClass('offstage')
+  })
+
   it('does not mark playback failed when pausing interrupts a play request', async () => {
     vi.mocked(window.HTMLMediaElement.prototype.play).mockRejectedValueOnce(
       new DOMException('Playback interrupted', 'AbortError'),

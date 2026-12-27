@@ -1,10 +1,11 @@
+import { useMotion } from '../hooks/useMotion'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { about } from '../data/skills'
 import MagneticButton from './MagneticButton'
 
 // ─── Social / location link cards (email card removed per design update) ──────
-const linkStyle = 'glass-card px-5 py-4'
+const linkStyle = 'contact-link'
 const LINKS = [
   {
     id: 'linkedin-link',
@@ -50,8 +51,9 @@ export default function Contact() {
 
   const [form, setForm]     = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState('idle')
+  const motion = useMotion()
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!motion) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -82,7 +84,7 @@ export default function Contact() {
     }, sectionRef)
 
     return () => ctx.revert()
-  }, [])
+  }, [motion])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -115,7 +117,7 @@ export default function Contact() {
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="contact-layout mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Contact</p>
           <h2 className="section-heading">Let’s <span>connect</span></h2>
@@ -126,7 +128,7 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+        <div className="contents">
           {/* Social / location links */}
           <div ref={leftRef} className="space-y-3">
             {LINKS.map((l) => {
@@ -183,7 +185,7 @@ export default function Contact() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="glass-card p-6 sm:p-8 space-y-5">
+              <form onSubmit={handleSubmit} className="message-form space-y-5">
                 <div>
                   <label htmlFor="contact-name" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Your Name
@@ -257,7 +259,7 @@ export default function Contact() {
 
                 {/* Inline email fallback — below the submit button */}
                 <p className="text-white/60 text-xs font-body text-left">
-                  Or email directly:{' '}
+                  Or email me at{' '}
                   <a
                     href={`mailto:${about.contact.email}`}
                     className="font-medium text-accent hover:underline"

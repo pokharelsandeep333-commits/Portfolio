@@ -24,7 +24,7 @@ export function buildResume() {
   })
   const ink = '#171719'
   const muted = '#454547'
-  const accent = '#003d8a'
+  const accent = '#54428f'
   const margin = 34
   const width = doc.page.width - margin * 2
   let y = 31
@@ -52,7 +52,7 @@ export function buildResume() {
     y += 6
   }
   const { contact } = about
-  doc.rect(margin, y, 4, 24).fill('#ffc72c')
+  doc.rect(margin, y, 4, 24).fill('#9180e3')
   text(about.name, 26, { bold: true, x: margin + 14 })
   y += 11
   text(contact.location, 10, { color: muted, right: true })

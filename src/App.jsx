@@ -68,12 +68,12 @@ export default function App() {
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
       <About />
-      <Experience />
-      <Skills />
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
         <HomelabMap />
       </Suspense>
       <Projects />
+      <Experience />
+      <Skills />
       <Certifications />
       <Contact />
       <Footer />

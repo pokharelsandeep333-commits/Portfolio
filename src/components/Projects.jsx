@@ -1,3 +1,4 @@
+import { useMotion, scrollBehavior } from '../hooks/useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { projects } from '../data/projects'
@@ -40,8 +41,9 @@ export default function Projects() {
   const headingRef = useRef(null)
   const cardsRef   = useRef(null)
 
+  const motion = useMotion()
   useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!motion) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -53,6 +55,10 @@ export default function Projects() {
       )
 
       for (const entry of cardsRef.current.children) {
+        gsap.fromTo(entry.querySelector('.project-art'), { rotateX: 14, y: 24 }, {
+          rotateX: 0, y: 0, ease: 'none',
+          scrollTrigger: { trigger: entry, start: 'top bottom', end: 'top 20%', scrub: .35 },
+        })
         gsap.fromTo(entry, { y: 24, opacity: 0 }, {
           y: 0, opacity: 1, duration: 0.65,
           scrollTrigger: { trigger: entry, start: 'top 94%', once: true },
@@ -60,14 +66,13 @@ export default function Projects() {
       }
     }, sectionRef)
     return () => ctx.revert()
-  }, [])
+  }, [motion])
 
   return (
     <section
       id="projects"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #050e1f 0%, #081525 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
@@ -75,17 +80,29 @@ export default function Projects() {
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Projects</p>
           <h2 className="section-heading">Things I've <span>built</span></h2>
+          <nav className="project-index" aria-label="Jump to a project">
+            {projects.map((project, i) => (
+              <a href={'#work-' + i} key={project.title} onClick={event => {
+                event.preventDefault()
+                const destination = cardsRef.current.children[i]
+                destination.focus({ preventScroll: true })
+                destination.scrollIntoView({ behavior: scrollBehavior() })
+              }}>{project.title}</a>
+            ))}
+          </nav>
         </div>
 
-        <div ref={cardsRef} className="space-y-6">
-          {projects.map((p) => (
+        <div ref={cardsRef}>
+          {projects.map((p, i) => (
             <article
               key={p.title}
-              className="glass-card project-card p-6 sm:p-8"
+              id={'work-' + i} tabIndex={-1} className="project-card"
               aria-label={`Project: ${p.title}`}
             >
-              {/* Top row */}
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+              <header>
+                <div className="project-art" aria-hidden="true" style={{
+                  backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 / 3 + '%',
+                }} />
                 <div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
                     <h3 className="font-outfit font-bold text-white text-xl">{p.title}</h3>
@@ -121,31 +138,32 @@ export default function Projects() {
                     </a>
                   )}
                 </div>
-              </div>
+              </header>
 
-              {/* Description or highlights */}
-              {p.description && (
-                <p className="font-inter text-white/60 leading-relaxed text-base mb-5">{p.description}</p>
-              )}
+              <div className="writeup">
+                {p.description && (
+                  <p className="font-inter text-white/60 leading-relaxed text-base mb-5">{p.description}</p>
+                )}
 
-              {p.highlights && (
-                <ul className="space-y-2.5 mb-6">
-                  {p.highlights.map((point, i) => (
-                    <li key={i} className="flex gap-3 text-base font-inter text-white/70 leading-relaxed [overflow-wrap:anywhere]">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
-                      <span><Highlight text={point} demo={p.demo} /></span>
-                    </li>
+                {p.highlights && (
+                  <ul className="space-y-2.5 mb-6">
+                    {p.highlights.map((point, i) => (
+                      <li key={i} className="flex gap-3 text-base font-inter text-white/70 leading-relaxed [overflow-wrap:anywhere]">
+                        <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
+                        <span><Highlight text={point} demo={p.demo} /></span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {/* Tech stack */}
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+                  {p.stack.map((s) => (
+                    <span key={s} className="tech-chip">{s}</span>
                   ))}
-                </ul>
-              )}
+                </div>
 
-              {/* Tech stack */}
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
-                {p.stack.map((s) => (
-                  <span key={s} className="tech-chip">{s}</span>
-                ))}
               </div>
-
             </article>
           ))}
         </div>
