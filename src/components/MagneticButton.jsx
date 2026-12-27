@@ -26,7 +26,7 @@ export default function MagneticButton({
 
     // Check for touch device — skip on mobile
     const isTouch = window.matchMedia('(pointer: coarse)').matches
-    if (isTouch) return
+    if (isTouch || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     // quickTo gives an elastic spring-back feel with almost no overhead
     const xTo = gsap.quickTo(el, 'x', { duration: 0.65, ease: 'elastic.out(1.1, 0.4)' })

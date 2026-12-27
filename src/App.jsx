@@ -74,18 +74,18 @@ export default function App() {
   // drawer re-render.
   const page = useMemo(() => (
     <>
-      {/* Floating pill nav */}
+      {/* Site navigation */}
       <Navbar onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
 
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
       <About />
-      <Experience />
-      <Skills />
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
         <HomelabMap />
       </Suspense>
       <Projects />
+      <Experience />
+      <Skills />
       <Certifications />
       <Contact />
       <Footer />
@@ -93,7 +93,7 @@ export default function App() {
   ), [openResume, toggleTerminal])
 
   return (
-    <div className="min-h-screen bg-[#050e1f] text-white font-inter overflow-x-hidden">
+    <div className="min-h-screen bg-[#0c0c0c] text-white font-body overflow-x-clip">
 
       {/* Main Content Wrapper — a click anywhere that is not a chat control
           dismisses the drawer.

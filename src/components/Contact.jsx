@@ -58,6 +58,7 @@ export default function Contact() {
   }
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -93,6 +94,12 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.name || !form.email || !form.message) return
+    if (!import.meta.env.VITE_FORMSPREE_URL) {
+      const subject = encodeURIComponent('Portfolio inquiry from ' + form.name)
+      const body = encodeURIComponent(form.message + '\n\n' + form.email)
+      window.location.href = `mailto:${about.contact.email}?subject=${subject}&body=${body}`
+      return
+    }
     setStatus('sending')
     try {
       const res = await fetch(import.meta.env.VITE_FORMSPREE_URL, {
@@ -112,15 +119,13 @@ export default function Contact() {
       id="contact"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #081525 0%, #050e1f 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
       <div className="max-w-6xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          <p className="section-label">Contact</p>
-          <h2 className="section-heading">Let's <span>connect</span></h2>
-          <p className="font-inter text-white/45 text-base mt-3 max-w-lg">
+          <h2 className="section-heading">Let’s <span>connect.</span></h2>
+          <p className="font-body text-white/65 text-base mt-3 max-w-lg">
             I'm looking for internships in SOC analysis, DevSecOps, cloud and DevOps, or
             network engineering. If you're working on something interesting, I'd like to
             hear about it.
@@ -133,12 +138,12 @@ export default function Contact() {
             {LINKS.map((l) => {
               const inner = (
                 <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-dsuBlue/50 border border-dsuGold/20 flex items-center justify-center text-dsuGold flex-shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-surface/50 border border-accent/20 flex items-center justify-center text-accent flex-shrink-0">
                     {l.icon}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-outfit font-semibold text-white text-sm truncate">{l.label}</p>
-                    <p className="text-white/40 text-xs font-inter">{l.sub}</p>
+                    <p className="font-display font-semibold text-white text-sm truncate">{l.label}</p>
+                    <p className="text-white/40 text-xs font-body">{l.sub}</p>
                   </div>
                   {l.href && (
                     <svg className="ml-auto text-white/25 flex-shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -155,12 +160,12 @@ export default function Contact() {
                   href={l.href}
                   target={l.href.startsWith('http') ? '_blank' : undefined}
                   rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className="glass-card px-5 py-4 block hover:border-dsuGold/30 transition-all"
+                  className="contact-link py-4 block hover:border-accent/30 transition-colors"
                 >
                   {inner}
                 </a>
               ) : (
-                <div key={l.id} id={l.id} className="glass-card px-5 py-4">
+                <div key={l.id} id={l.id} className="contact-link py-4">
                   {inner}
                 </div>
               )
@@ -174,19 +179,19 @@ export default function Contact() {
             {status === 'sent' ? (
               <div className="glass-card p-8 sm:p-12 flex flex-col items-center justify-center text-center min-h-[280px] sm:min-h-[320px]">
                 <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-label="Message sent">
-                  <circle cx="28" cy="28" r="26" stroke="#FFC72C" strokeWidth="2" fill="rgba(255,199,44,0.08)" />
-                  <path d="M18 28l7 7 13-14" stroke="#FFC72C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="28" cy="28" r="26" stroke="#ff6336" strokeWidth="2" fill="rgba(255, 99, 54,0.08)" />
+                  <path d="M18 28l7 7 13-14" stroke="#ff6336" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <p className="font-outfit font-bold text-white text-xl mt-5 mb-2">Message sent!</p>
-                <p className="text-white/45 font-inter text-sm">I'll get back to you soon.</p>
-                <button onClick={() => setStatus('idle')} className="mt-6 text-dsuGold text-xs font-inter hover:underline">
+                <p className="font-display font-bold text-white text-xl mt-5 mb-2">Message sent!</p>
+                <p className="text-white/65 font-body text-sm">I'll get back to you soon.</p>
+                <button onClick={() => setStatus('idle')} className="mt-6 text-accent text-xs font-body hover:underline">
                   Send another message
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="glass-card p-6 sm:p-8 space-y-5" noValidate>
+              <form onSubmit={handleSubmit} className="glass-card p-6 sm:p-8 space-y-5">
                 <div>
-                  <label htmlFor="contact-name" className="block text-white/50 text-xs font-inter font-medium uppercase tracking-widest mb-2">
+                  <label htmlFor="contact-name" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Your Name
                   </label>
                   <input
@@ -201,7 +206,7 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label htmlFor="contact-email" className="block text-white/50 text-xs font-inter font-medium uppercase tracking-widest mb-2">
+                  <label htmlFor="contact-email" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Email Address
                   </label>
                   <input
@@ -216,7 +221,7 @@ export default function Contact() {
                 </div>
 
                 <div>
-                  <label htmlFor="contact-message" className="block text-white/50 text-xs font-inter font-medium uppercase tracking-widest mb-2">
+                  <label htmlFor="contact-message" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Message
                   </label>
                   <textarea
@@ -231,13 +236,13 @@ export default function Contact() {
                 </div>
 
                 {status === 'error' && (
-                  <p className="text-red-400 text-xs font-inter">
+                  <p className="text-red-400 text-xs font-body">
                     Something went wrong. Please email me at{' '}
                     <a href={`mailto:${about.contact.email}`} className="underline">{about.contact.email}</a>
                   </p>
                 )}
 
-                <MagneticButton as="button" type="submit" disabled={status === 'sending'} id="contact-submit" className="btn-gold w-full justify-center" strength={0.2}>
+                <MagneticButton as="button" type="submit" disabled={status === 'sending'} id="contact-submit" className="btn-primary w-full justify-center" strength={0.2}>
                   {status === 'sending' ? (
                     <>
                       <svg className="animate-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -247,7 +252,7 @@ export default function Contact() {
                     </>
                   ) : (
                     <>
-                      Send Message
+                      {import.meta.env.VITE_FORMSPREE_URL ? 'Send message' : 'Open email app'}
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <line x1="22" y1="2" x2="11" y2="13"/>
                         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -257,13 +262,13 @@ export default function Contact() {
                 </MagneticButton>
 
                 {/* Inline email fallback — below the submit button */}
-                <p className="text-white/35 text-xs font-inter text-left">
+                <p className="text-white/60 text-xs font-body text-left">
                   Or email directly:{' '}
                   <a
                     href={`mailto:${about.contact.email}`}
                     onClick={handleEmailCopy}
                     className={`font-medium transition-colors ${
-                      isCopied ? 'text-white/70' : 'text-dsuGold hover:text-yellow-300'
+                      isCopied ? 'text-white/70' : 'text-accent hover:text-yellow-300'
                     }`}
                   >
                     {isCopied ? '✓ Copied!' : about.contact.email}

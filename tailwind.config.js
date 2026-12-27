@@ -7,23 +7,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        dsuBlue: '#002D62',
-        dsuGold: '#FFC72C',
-        dsuBlueDark: '#001a3d',
-        dsuBlueLight: '#003d8a',
+        surface: '#282828',
+        accent: '#ff6336',
       },
       fontFamily: {
-        outfit: ['Outfit', 'sans-serif'],
-        inter: ['Inter', 'sans-serif'],
-      },
-      animation: {
-        'scroll-bounce': 'scrollBounce 1.5s ease-in-out infinite',
-      },
-      keyframes: {
-        scrollBounce: {
-          '0%, 100%': { transform: 'translateY(0)', opacity: '1' },
-          '50%': { transform: 'translateY(8px)', opacity: '0.5' },
-        },
+        display: ['Space Grotesk Variable', 'sans-serif'],
+        body: ['Geist Variable', 'sans-serif'],
       },
     },
   },

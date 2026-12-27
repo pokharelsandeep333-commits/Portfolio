@@ -9,6 +9,7 @@ export default function Experience() {
   const lineRef = useRef(null)
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -30,7 +31,7 @@ export default function Experience() {
         }
       )
 
-      // The gold line follows the reader: its tip stays at 60% of the viewport,
+      // The accent line follows the reader: its tip stays at 60% of the viewport,
       // and each dot lights up as the tip reaches it.
       gsap.fromTo(
         lineRef.current,
@@ -60,27 +61,25 @@ export default function Experience() {
       id="experience"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #081525 0%, #050e1f 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
       <div className="max-w-5xl mx-auto">
         {/* Header */}
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          <p className="section-label">Background</p>
           <h2 className="section-heading">
-            Experience &amp; <span>Education</span>
+            Experience &amp; education<span>.</span>
           </h2>
         </div>
 
         {/* Timeline */}
         <div ref={timelineRef} className="relative space-y-0">
-          {/* Vertical line: faint track, with the gold line filling it on scroll */}
+          {/* Vertical line: faint track, with the accent line filling it on scroll */}
           <div
-            className="absolute left-[14px] top-2 bottom-2 w-0.5 rounded-full bg-dsuGold/15 pointer-events-none"
+            className="absolute left-[14px] top-2 bottom-2 w-0.5 rounded-full bg-accent/15 pointer-events-none"
             aria-hidden="true"
           >
-            <div ref={lineRef} className="h-full w-full origin-top rounded-full bg-dsuGold" />
+            <div ref={lineRef} className="h-full w-full origin-top rounded-full bg-accent" />
           </div>
 
           {/* Work experience entries */}
@@ -93,7 +92,7 @@ export default function Experience() {
               subtitle={
                 <>
                   {job.orgLink ? (
-                    <a href={job.orgLink} target="_blank" rel="noopener noreferrer" className="hover:text-dsuGold transition-colors underline decoration-white/20 underline-offset-4">
+                    <a href={job.orgLink} target="_blank" rel="noopener noreferrer" className="hover:text-accent transition-colors underline decoration-white/20 underline-offset-4">
                       {job.org}
                     </a>
                   ) : (
@@ -132,22 +131,22 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
   return (
     <div data-timeline-entry className={`relative pl-10 ${isLast ? 'pb-0' : 'pb-10'}`}>
       {/* Dot: the opaque backing keeps the line from showing through */}
-      <div className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full bg-[#071222]" aria-hidden="true" />
+      <div className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full bg-[#181818]" aria-hidden="true" />
       <div
         data-timeline-dot
         className="absolute left-0 top-1 w-[30px] h-[30px] rounded-full border-2 flex items-center justify-center flex-shrink-0"
         style={{
-          borderColor: '#FFC72C',
-          background: dot === 'work' ? 'rgba(255,199,44,0.15)' : 'rgba(255,255,255,0.06)',
+          borderColor: '#ff6336',
+          background: dot === 'work' ? 'rgba(255, 99, 54,0.15)' : 'rgba(255,255,255,0.06)',
         }}
         aria-hidden="true"
       >
         {dot === 'work' ? (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFC72C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6336" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
           </svg>
         ) : (
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFC72C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6336" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
           </svg>
         )}
@@ -158,30 +157,30 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
         {/* Top row */}
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
-            <h3 className="font-outfit font-bold text-white text-lg leading-snug">{title}</h3>
-            <p className="text-white/45 text-sm font-inter mt-0.5">{subtitle}</p>
+            <h3 className="font-display font-bold text-white text-lg leading-snug">{title}</h3>
+            <p className="text-white/65 text-sm font-body mt-0.5">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             {badge && (
-              <span className="text-xs font-inter font-medium px-2.5 py-1 rounded-full bg-dsuGold/10 border border-dsuGold/25 text-dsuGold">
+              <span className="text-xs font-body font-medium px-2.5 py-1 rounded-full bg-accent/10 border border-accent/25 text-accent">
                 {badge}
               </span>
             )}
-            <span className="text-white/35 text-xs font-inter font-medium whitespace-nowrap">
+            <span className="text-white/60 text-xs font-body font-medium whitespace-nowrap">
               {period}
             </span>
           </div>
         </div>
 
         {/* Gold rule */}
-        <div className="h-px bg-gradient-to-r from-dsuGold/30 to-transparent mb-4" />
+        <div className="h-px bg-gradient-to-r from-accent/30 to-transparent mb-4" />
 
         {/* Bullets */}
         {bullets && (
           <ul className="space-y-2">
             {bullets.map((b, i) => (
-              <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed">
-                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
+              <li key={i} className="flex gap-3 text-sm font-body text-white/60 leading-relaxed">
+                <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" aria-hidden="true" />
                 {b}
               </li>
             ))}
@@ -190,7 +189,7 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
 
         {/* Note (for education) */}
         {note && (
-          <p className="text-white/40 text-xs font-inter italic mt-1">{note}</p>
+          <p className="text-white/40 text-xs font-body italic mt-1">{note}</p>
         )}
       </div>
     </div>

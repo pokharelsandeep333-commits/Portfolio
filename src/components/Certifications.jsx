@@ -15,6 +15,7 @@ export default function Certifications() {
   const gridRef    = useRef(null)
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (!certifications || certifications.length === 0) return
 
     const ctx = gsap.context(() => {
@@ -49,7 +50,6 @@ export default function Certifications() {
       id="certifications"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #050e1f 0%, #081525 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
@@ -72,7 +72,7 @@ export default function Certifications() {
             return (
               <div
                 key={cert.name}
-                className="glass-card p-5 sm:p-6 flex flex-col gap-4 group hover:border-dsuGold/25 transition-all"
+                className="glass-card p-5 sm:p-6 flex flex-col gap-4 group hover:border-accent/25 transition-colors"
               >
                 {/* Top: icon + status */}
                 <div className="flex items-center justify-between">
@@ -84,25 +84,25 @@ export default function Certifications() {
                 </div>
 
                 {/* Gold rule */}
-                <div className="h-px bg-gradient-to-r from-dsuGold/30 to-transparent" />
+                <div className="h-px bg-gradient-to-r from-accent/30 to-transparent" />
 
                 {/* Content */}
                 <div className="flex-1">
-                  <p className="font-outfit font-bold text-white text-base leading-snug mb-1">
+                  <p className="font-display font-bold text-white text-base leading-snug mb-1">
                     {cert.name}
                   </p>
-                  <p className="text-white/45 text-xs font-inter">{cert.issuer}</p>
+                  <p className="text-white/65 text-xs font-body">{cert.issuer}</p>
                 </div>
 
                 {/* Date + optional link */}
                 <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/5">
-                  <span className="text-white/35 text-xs font-inter">{cert.date}</span>
+                  <span className="text-white/60 text-xs font-body">{cert.date}</span>
                   {cert.href ? (
                     <a
                       href={cert.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-dsuGold text-xs font-inter font-medium hover:underline flex items-center gap-1"
+                      className="text-accent text-xs font-body font-medium hover:underline flex items-center gap-1"
                       aria-label={`View ${cert.name} certificate`}
                     >
                       View
@@ -111,7 +111,7 @@ export default function Certifications() {
                       </svg>
                     </a>
                   ) : (
-                    <span className="text-white/20 text-xs font-inter italic">
+                    <span className="text-white/20 text-xs font-body italic">
                       {cert.status === 'in-progress' ? 'In progress' : ''}
                     </span>
                   )}

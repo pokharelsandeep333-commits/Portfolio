@@ -152,7 +152,7 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
 export default function HomelabMap() {
   const [routeId, setRouteId] = useState('web')
   const [selected, setSelected] = useState('vm')
-  const [motion, setMotion] = useState(true)
+  const [motion, setMotion] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [inView, setInView] = useState(false)
   const [showAll, setShowAll] = useState(false) // Phones only: see HomelabMap.css
   // The first route waits until the map itself is on screen, then draws once.

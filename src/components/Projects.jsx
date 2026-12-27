@@ -1,3 +1,4 @@
+import { Cloud, ShieldCheck, CalendarClock, Search, Network, MonitorCheck, BookOpen, CodeXml } from 'lucide-react'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { projects } from '../data/projects'
@@ -26,7 +27,7 @@ function Highlight({ text, demo }) {
         href={demo}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-dsuGold no-underline hover:text-white transition-colors"
+        className="text-accent no-underline hover:text-white transition-colors"
       >
         {host}
       </a>
@@ -35,12 +36,15 @@ function Highlight({ text, demo }) {
   )
 }
 
+const symbols = [Cloud, ShieldCheck, CalendarClock, Search, Network, MonitorCheck, BookOpen, CodeXml]
+
 export default function Projects() {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const cardsRef   = useRef(null)
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
       gsap.fromTo(
         headingRef.current,
@@ -51,17 +55,12 @@ export default function Projects() {
         }
       )
 
-      gsap.fromTo(
-        cardsRef.current.children,
-        { y: 30, opacity: 0 },
-        {
-          y: 0, opacity: 1,
-          duration: 0.85,
-          stagger: 0.15,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: cardsRef.current, start: 'top 80%', once: true },
-        }
-      )
+      for (const entry of cardsRef.current.children) {
+        gsap.fromTo(entry, { y: 24, opacity: 0 }, {
+          y: 0, opacity: 1, duration: 0.65,
+          scrollTrigger: { trigger: entry, start: 'top 94%', once: true },
+        })
+      }
     }, sectionRef)
 
     return () => ctx.revert()
@@ -72,87 +71,80 @@ export default function Projects() {
       id="projects"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #050e1f 0%, #081525 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
       <div className="max-w-5xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
-          <p className="section-label">Projects</p>
-          <h2 className="section-heading">Things I've <span>built</span></h2>
+          <h2 className="section-heading">Selected projects<span>.</span></h2>
         </div>
 
         <div ref={cardsRef} className="space-y-6">
-          {projects.map((p) => (
-            <article
-              key={p.title}
-              className="glass-card project-card p-6 sm:p-8"
-              aria-label={`Project: ${p.title}`}
-            >
-              {/* Top row */}
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
-                    <h3 className="font-outfit font-bold text-white text-xl">{p.title}</h3>
-                    <span className={`badge ${p.badge}`}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      {p.status}
-                    </span>
+          {projects.map((p, index) => {
+            const Icon = symbols[index] ?? CodeXml
+            return (
+              <article
+                key={p.title}
+                className="project-card"
+                aria-label={`Project: ${p.title}`}
+              >
+                <header>
+                  <div className="project-meta"><Icon size={24} />{p.status}</div>
+                  <h3>{p.title}</h3>
+                  <div className="flex items-center gap-5">
+                    {p.github && p.github !== '#' && (
+                      <a
+                        href={p.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 text-white/65 hover:text-accent transition-colors text-sm font-body"
+                        aria-label={`${p.title} on GitHub`}
+                      >
+                        <GitHubIcon />
+                        GitHub
+                      </a>
+                    )}
+                    {p.demo && p.demo !== '#' && (
+                      <a
+                        href={p.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1.5 text-white/65 hover:text-accent transition-colors text-sm font-body"
+                        aria-label={`${p.title} live demo`}
+                      >
+                        <ExternalIcon />
+                        Demo
+                      </a>
+                    )}
+                  </div>
+                </header>
+
+                <div className="project-copy">
+                  {p.description && (
+                    <p className="font-body text-white/60 leading-relaxed text-base mb-5">{p.description}</p>
+                  )}
+
+                  {p.highlights && (
+                    <ul className="space-y-2.5 mb-6">
+                      {p.highlights.map((point, i) => (
+                        <li key={i} className="flex gap-3 text-base font-body text-white/70 leading-relaxed [overflow-wrap:anywhere]">
+                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-accent flex-shrink-0" aria-hidden="true" />
+                          <span><Highlight text={point} demo={p.demo} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {/* Tech stack */}
+                  <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
+                    {p.stack.map((s) => (
+                      <span key={s} className="tech-chip">{s}</span>
+                    ))}
                   </div>
                 </div>
-                <div className="flex items-center gap-4 flex-shrink-0">
-                  {p.github && p.github !== '#' && (
-                    <a
-                      href={p.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-white/45 hover:text-dsuGold transition-colors text-sm font-inter"
-                      aria-label={`${p.title} on GitHub`}
-                    >
-                      <GitHubIcon />
-                      GitHub
-                    </a>
-                  )}
-                  {p.demo && p.demo !== '#' && (
-                    <a
-                      href={p.demo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-white/45 hover:text-dsuGold transition-colors text-sm font-inter"
-                      aria-label={`${p.title} live demo`}
-                    >
-                      <ExternalIcon />
-                      Demo
-                    </a>
-                  )}
-                </div>
-              </div>
-
-              {/* Description or highlights */}
-              {p.description && (
-                <p className="font-inter text-white/60 leading-relaxed text-sm mb-5">{p.description}</p>
-              )}
-
-              {p.highlights && (
-                <ul className="space-y-2.5 mb-6">
-                  {p.highlights.map((point, i) => (
-                    <li key={i} className="flex gap-3 text-sm font-inter text-white/60 leading-relaxed [overflow-wrap:anywhere]">
-                      <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-dsuGold flex-shrink-0" aria-hidden="true" />
-                      <span><Highlight text={point} demo={p.demo} /></span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {/* Tech stack */}
-              <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
-                {p.stack.map((s) => (
-                  <span key={s} className="tech-chip">{s}</span>
-                ))}
-              </div>
-
-            </article>
-          ))}
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

@@ -78,6 +78,17 @@ describe('Hero media', () => {
     const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
 
     expect(container.querySelector('video')).toBeInTheDocument()
+    expect(container.querySelector('video')).not.toHaveAttribute('autoplay')
+    expect(window.HTMLMediaElement.prototype.play).not.toHaveBeenCalled()
+  })
+
+  it('lets the visitor pause and resume the portrait', () => {
+    const { getByRole } = render(<Hero onToggleTerminal={vi.fn()} />)
+    fireEvent.click(getByRole('button', { name: 'Pause portrait' }))
+    expect(window.HTMLMediaElement.prototype.pause).toHaveBeenCalled()
+    fireEvent.click(getByRole('button', { name: 'Play portrait' }))
+    act(() => observerCallback([{ isIntersecting: true }]))
+    expect(window.HTMLMediaElement.prototype.play).toHaveBeenCalledOnce()
   })
 
   it('does not mark playback failed when pausing interrupts a play request', async () => {

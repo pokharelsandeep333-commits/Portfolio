@@ -40,7 +40,7 @@ flowchart LR
     chat -->|Generate reply| gemini["Google Gemini"]
 ```
 
-Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. Phones download a WebP portrait instead.
+Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. Use the pause button below the portrait to stop playback. Reduced motion keeps the poster still. Phones download a WebP portrait instead.
 
 The Node API runs beside the static site on SandeepCloud. Nginx supplies the visitor address. Private Redis admits 10 requests per rolling minute per IP and counts each question sent to Gemini once against daily budgets. If Redis is unavailable, the API returns 503 and the static site still works. Published project overviews and selected starter questions can be answered from portfolio data. Other questions send up to 16 recent messages to Gemini with an 800-token output cap.
 
@@ -64,7 +64,7 @@ Open [localhost:5173](http://localhost:5173). For chat, also start a private Red
 | `GEMINI_API_KEY` | API runtime | Portfolio-specific Gemini key. |
 | `REDIS_URL` | API runtime | Defaults to local Redis on port 6379. Compose supplies the private Redis service address. |
 | `CHAT_DAILY_PER_IP`, `CHAT_DAILY_TOTAL` | API runtime, optional | Gemini attempts per UTC day. Defaults are 30 per visitor IP and 300 overall. |
-| `VITE_FORMSPREE_URL` | Frontend build | Public contact form endpoint. |
+| `VITE_FORMSPREE_URL` | Frontend build | Public contact form endpoint. Without it, the form opens a draft in the visitor’s email app. |
 
 ## 🔄 Checks and deployment
 

@@ -25,6 +25,7 @@ export default function About() {
   const tagsRef    = useRef(null)
 
   useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const ctx = gsap.context(() => {
       fadeUp(headingRef.current, headingRef.current)
       fadeUp(bioRef.current.children, bioRef.current, 0.13)
@@ -40,7 +41,6 @@ export default function About() {
       id="about"
       ref={sectionRef}
       className="relative py-20 sm:py-24 lg:py-28 px-5 sm:px-6"
-      style={{ background: 'linear-gradient(180deg, #050e1f 0%, #081525 100%)' }}
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
@@ -49,16 +49,16 @@ export default function About() {
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">About Me</p>
           <h2 className="section-heading">
-            A little <span>background</span>
+            From Kathmandu<br />to <span>Madison.</span>
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+        <div className="about-spread">
           {/* Left — Bio + Tags */}
           <div>
             <div ref={bioRef} className="space-y-5">
               {about.bio.map((para, i) => (
-                <p key={i} className="font-inter text-white/65 leading-relaxed text-base">
+                <p key={i} className="font-body text-white/65 leading-relaxed text-base">
                   {para}
                 </p>
               ))}
@@ -68,7 +68,7 @@ export default function About() {
               {about.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="text-xs font-inter font-medium px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/60 hover:border-dsuGold/30 hover:text-white/90 transition-all cursor-default"
+                  className="text-xs font-body font-medium px-3.5 py-1.5 rounded-full border border-white/10 bg-white/5 text-white/60 hover:border-accent/30 hover:text-white/90 transition-colors cursor-default"
                 >
                   {tag}
                 </span>
@@ -79,13 +79,12 @@ export default function About() {
           {/* Right — Detail cards */}
           <div ref={cardsRef} className="space-y-3">
             {about.details.map((d) => (
-              <div key={d.label} className="glass-card px-5 py-4 flex items-center gap-5">
-                <div className="w-1 h-10 rounded-full bg-dsuGold flex-shrink-0 opacity-70" />
+              <div key={d.label} className="detail-row">
                 <div className="min-w-0">
-                  <p className="text-white/35 text-xs font-inter uppercase tracking-widest mb-0.5">{d.label}</p>
+                  <p className="text-white/60 text-xs font-body uppercase tracking-widest mb-0.5">{d.label}</p>
                   {/* Wraps rather than truncating — longer role titles were losing their tail to the ellipsis */}
-                  <p className="text-white font-outfit font-semibold text-sm leading-snug">{d.val}</p>
-                  <p className="text-white/45 text-xs font-inter mt-0.5">{d.sub}</p>
+                  <p className="text-white font-display font-semibold text-sm leading-snug">{d.val}</p>
+                  <p className="text-white/65 text-xs font-body mt-0.5">{d.sub}</p>
                 </div>
               </div>
             ))}
