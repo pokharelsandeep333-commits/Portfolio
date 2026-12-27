@@ -18,7 +18,7 @@ export function useChatDrawer(open) {
   useLayoutEffect(() => {
     const body = document.body
     const changed = body.classList.contains('chat-open') !== open
-    const animate = changed && !compact && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const animate = changed && !compact
     const entries = animate ? Array.from(document.querySelectorAll(layers), element => ({
       element, from: element.getBoundingClientRect(),
     })).filter(({ from }) => from.bottom > 0 && from.top < innerHeight && from.width) : []

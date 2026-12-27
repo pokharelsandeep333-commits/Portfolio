@@ -86,7 +86,7 @@
   .assistant.is-open .constellation circle { animation: twinkle 2.5s ease-in-out infinite alternate; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .assistant, .assistant *, .assistant::before { animation: none !important; transition: none !important; }
+  .assistant *, .assistant::before { animation: none !important; }
 }
 @media (max-width: 360px) {
   .assistant-header { padding-inline: 12px; gap: 8px; }
