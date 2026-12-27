@@ -589,9 +589,6 @@ body.chat-open {
   body.chat-open .page-shell { transform: translateX(calc(-1 * var(--drawer-width))); }
   body.chat-open .navbar-pill { visibility: hidden; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .page-shell { transition: none; }
-}
 .chat-drawer {
   height: 100vh;
   height: 100dvh;

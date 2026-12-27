@@ -21,6 +21,28 @@ describe('Portfolio App', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('slides the desktop layout even when system animation effects are off', () => {
+    const original = window.matchMedia
+    window.matchMedia = key => ({
+      ...original(key), matches: key.includes('prefers-reduced-motion'),
+    })
+    try {
+      const { container } = render(<App />)
+      const portrait = container.querySelector('.hero-video')
+      portrait.getBoundingClientRect = () => ({
+        left: document.body.classList.contains('chat-open') ? 200 : 400,
+        top: 20, bottom: 320, width: 400, height: 300,
+      })
+      portrait.animate = vi.fn(() => ({ cancel: vi.fn() }))
+      fireEvent.click(screen.getByRole('button', { name: 'Chat with Digital Sandeep' }))
+      expect(portrait.animate).toHaveBeenCalledOnce()
+      fireEvent.keyDown(document, { key: 'Escape' })
+      expect(portrait.animate).toHaveBeenCalledTimes(2)
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
   it('has a visible heading', () => {
     render(<App />)
     // Looking for Sandeep's name in the portfolio (returns array if multiple)
