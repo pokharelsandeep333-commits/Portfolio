@@ -8,6 +8,8 @@
 export const projects = [
   {
     title: "SandeepCloud",
+    category: "Infrastructure",
+    summary: "I moved my personal cloud drive from AWS to a Hyper-V server at home. Nextcloud keeps my laptop and phone in sync, and I control where the files live.",
     status: "Production",
     badge: "badge-production",
     hideOnResume: true,
@@ -34,6 +36,8 @@ export const projects = [
   },
   {
     title: "Home SOC Lab (Wazuh SIEM)",
+    category: "Security",
+    summary: "I built a home security operations center to monitor my servers and AWS account. Custom Wazuh rules send high-priority alerts straight to Discord.",
     status: "Production",
     badge: "badge-production",
     description:
@@ -62,6 +66,8 @@ export const projects = [
   },
   {
     title: "ShiftSentry",
+    category: "Apps",
+    summary: "I built ShiftSentry to track hours across my campus jobs. It projects my weekly total and warns me before I hit my limit.",
     status: "Production",
     badge: "badge-production",
     description:
@@ -85,6 +91,8 @@ export const projects = [
   },
   {
     title: "Private RAG Search Engine",
+    category: "AI",
+    summary: "I connected my private Obsidian vault to Gemini. Local semantic search finds the notes most relevant to each question.",
     status: "Production",
     badge: "badge-production",
     description:
@@ -110,6 +118,8 @@ export const projects = [
   },
   {
     title: "Private Encrypted DNS Server",
+    category: "Security",
+    summary: "I run an encrypted DNS service on Azure. It filters ads, trackers and malicious domains before my devices load them.",
     status: "Production",
     badge: "badge-production",
     hideOnResume: true,
@@ -133,6 +143,8 @@ export const projects = [
   },
   {
     title: "Device Quality Assurance (DQA) Automation Suite",
+    category: "Apps",
+    summary: "I automated laptop inspections at the DSU help desk. A single PowerShell script collects serial numbers, battery health and storage details.",
     status: "Production",
     badge: "badge-production",
     hideOnResume: true,
@@ -156,6 +168,8 @@ export const projects = [
   },
   {
     title: "Agentic LLM-Wiki Template",
+    category: "AI",
+    summary: "I open-sourced my Obsidian vault template so people can turn raw notes into a linked wiki with an AI agent.",
     status: "Production",
     badge: "badge-production",
     hideOnResume: true,
@@ -179,6 +193,8 @@ export const projects = [
   },
   {
     title: "Personal Portfolio",
+    category: "Infrastructure",
+    summary: "I host this React portfolio and its AI assistant on SandeepCloud, in Docker behind a Cloudflare Tunnel.",
     status: "Production",
     badge: "badge-production",
     hideOnResume: true,

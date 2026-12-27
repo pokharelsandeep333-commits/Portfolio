@@ -72,12 +72,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
 
   // Phones only, and deliberately so. The pill only ever outruns its own
   // `max-width` at phone widths, so this is the only place the sideways scroll
-  // exists to be corrected. Gating it also keeps it out of the way of the chat
-  // drawer: opening the drawer animates `body`'s margin for 700ms, the page
-  // reflows on every frame of that, `getActive` fires on the resulting scroll
-  // events, and this effect would then read `scrollWidth` — forcing a
-  // synchronous layout in the middle of the animation — only to find nothing
-  // to scroll. On a laptop that is pure cost the deployed build never pays.
+  // exists to be corrected.
   useEffect(() => {
     if (!isMobile) return
 

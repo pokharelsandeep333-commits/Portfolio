@@ -1,8 +1,11 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { skills } from '../data/skills'
 
 export default function Skills() {
+  const [coreOnly, setCoreOnly] = useState(false)
+  useLayoutEffect(() => { ScrollTrigger.refresh() }, [coreOnly])
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const gridRef    = useRef(null)
@@ -48,14 +51,16 @@ export default function Skills() {
       <div className="max-w-6xl mx-auto">
         <div ref={headingRef} className="skills-title">
           <h2 className="section-heading">Technical skills<span>.</span></h2>
-          <p>Core skills in <span>orange</span></p>
+          <button className="skill-filter" aria-pressed={coreOnly} onClick={() => setCoreOnly(!coreOnly)}>
+            <span aria-hidden="true" /> Core skills only
+          </button>
         </div>
         <div ref={gridRef}>
           {skills.map(group => (
             <div key={group.category} className="skill-row">
               <h3>{group.category}</h3>
               <ul>
-                {group.items.map(item => (
+                {(coreOnly ? group.highlight : group.items).map(item => (
                   <li key={item} className={group.highlight.includes(item) ? 'core' : ''}>
                     {item}
                   </li>

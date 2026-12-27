@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export default function Portrait({ useVideo, setVideoFailed, still = false }) {
+export default function Portrait({ useVideo, setVideoFailed, still = false, scrollcraft = false, onBlocked }) {
   const videoRef = useRef(null)
   useEffect(() => {
     const video = videoRef.current
@@ -14,9 +14,12 @@ export default function Portrait({ useVideo, setVideoFailed, still = false }) {
     let active = true
 
     const play = () => {
+      if (!video.paused) return
       const result = video.play()
       result?.catch?.((error) => {
-        if (active && error.name !== 'AbortError') setVideoFailed(true)
+        if (!active || error.name === 'AbortError') return
+        if (error.name === 'NotAllowedError' && onBlocked) onBlocked(true)
+        else setVideoFailed(true)
       })
     }
 
@@ -43,7 +46,7 @@ export default function Portrait({ useVideo, setVideoFailed, still = false }) {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       video.pause()
     }
-  }, [useVideo, still, setVideoFailed])
+  }, [useVideo, still, setVideoFailed, onBlocked])
 
   return (
     <>
@@ -73,10 +76,10 @@ export default function Portrait({ useVideo, setVideoFailed, still = false }) {
           loop
           playsInline
           preload="metadata"
-          poster="/hero-static-lightning-poster.webp"
+          poster={scrollcraft ? '/scrollcraft-poster.webp' : '/hero-static-lightning-poster.webp'}
           onError={() => setVideoFailed(true)}
         >
-          <source src="/hero-static-lightning.mp4" type="video/mp4" />
+          <source src={scrollcraft ? '/scrollcraft-portrait.mp4' : '/hero-static-lightning.mp4'} type="video/mp4" />
         </video>
       )}
     </>

@@ -47,8 +47,21 @@
     <meta name="twitter:image" content="https://sandeeppokharel.com.np/og-image.png" />
     <meta name="twitter:image:alt" content="Sandeep Pokharel, IT Support and Cyber Operations student at Dakota State University" />
     <!-- Hero LCP images: start these with the JS bundle instead of after it. -->
-    <link rel="preload" as="image" type="image/webp" href="/hero-static-lightning-poster.webp" media="(min-width: 768px)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" imagesrcset="/hero-portrait-sm.webp 750w, /hero-portrait.webp 1166w" imagesizes="74vw" media="(max-width: 767px)" fetchpriority="high" />
+    <script>
+      const poster = document.createElement('link')
+      poster.rel = 'preload'
+      poster.as = 'image'
+      poster.fetchPriority = 'high'
+      if (new URLSearchParams(location.search).get('view') === 'scrollcraft') {
+        poster.href = '/scrollcraft-poster.webp'
+      } else if (matchMedia('(max-width: 767px)').matches) {
+        poster.imageSrcset = '/hero-portrait-sm.webp 750w, /hero-portrait.webp 1166w'
+        poster.imageSizes = '74vw'
+      } else {
+        poster.href = '/hero-static-lightning-poster.webp'
+      }
+      document.head.appendChild(poster)
+    </script>
     <!-- Build-time page text in #root (tools/staticContent.js): read by crawlers,
          replaced by React on first render, hidden until then, shown without JS. -->
     <style>

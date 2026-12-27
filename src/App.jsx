@@ -27,14 +27,14 @@ export default function App({ layout }) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.ctrlKey && e.key === '\\') {
+      if (!isResumeOpen && e.ctrlKey && e.key === '\\') {
         e.preventDefault()
         setIsTerminalOpen((prev) => !prev)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [isResumeOpen])
 
   // Fix for ScrollTrigger not firing on programmatic scrollIntoView
   useEffect(() => {
@@ -58,19 +58,9 @@ export default function App({ layout }) {
 
   const closeTerminal = useCallback(() => setIsTerminalOpen(false), [])
 
-  // Toggle, not open. The content wrapper below closes the drawer on any
-  // click that bubbles to it, so a button that only ever set `true` would be
-  // undone in the same batch. Stopping propagation here keeps the toggle.
-  const toggleTerminal = useCallback((e) => {
-    e?.stopPropagation?.()
-    setIsTerminalOpen((open) => !open)
-  }, [])
+  const toggleTerminal = useCallback(() => setIsTerminalOpen(open => !open), [])
 
-  // Opening the chat animates the page-shell padding for 700ms. Re-rendering
-  // all eight sections on that first frame measured ~66ms of script — a
-  // visible stutter right where the slide should be smoothest. Nothing in
-  // here reads the chat state, so freeze the element tree and let only the
-  // drawer re-render.
+  // Keep the animated page mounted while the overlays change.
   const page = useMemo(() => (
     <>
       {/* Site navigation */}
@@ -94,19 +84,7 @@ export default function App({ layout }) {
   return (
     <div className={`min-h-screen text-white font-body ${isScrollcraft ? 'overflow-x-clip' : 'overflow-x-hidden'}`}>
 
-      {/* Main Content Wrapper — a click anywhere that is not a chat control
-          dismisses the drawer.
-
-          The drawer makes room by padding THIS wrapper, never by setting a
-          margin on `body`. `body` is the page's scroll container and the
-          scroller every ScrollTrigger is bound to, so animating its width made
-          the whole scroll system recalculate on every frame. Padding a child
-          keeps the scroll container a fixed size.
-
-          The padding itself, its width, and its timing live in the
-          `.page-shell` rules in index.css, keyed off `body.chat-open`, so the
-          page and the drawer share one duration and curve. */}
-      <div className="page-shell w-full" onClick={closeTerminal}>
+      <div className="page-shell w-full" inert={isResumeOpen || isTerminalOpen}>
         {page}
       </div>
 

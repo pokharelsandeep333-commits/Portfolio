@@ -51,12 +51,16 @@ export default function Contact() {
 
   const [form, setForm]     = useState({ name: '', email: '', message: '' })
   const [status, setStatus] = useState('idle')
-  const [isCopied, setIsCopied] = useState(false)
+  const [copyLabel, setCopyLabel] = useState('Copy')
 
-  const handleEmailCopy = () => {
-    navigator.clipboard.writeText(about.contact.email).catch(() => {})
-    setIsCopied(true)
-    setTimeout(() => setIsCopied(false), 2000)
+  const handleEmailCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(about.contact.email)
+      setCopyLabel('Copied!')
+    } catch {
+      setCopyLabel('Select the address to copy')
+    }
+    setTimeout(() => setCopyLabel('Copy'), 2400)
   }
 
   useLayoutEffect(() => {
@@ -269,13 +273,12 @@ export default function Contact() {
                   Or email directly:{' '}
                   <a
                     href={`mailto:${about.contact.email}`}
-                    onClick={handleEmailCopy}
-                    className={`font-medium transition-colors ${
-                      isCopied ? 'text-white/70' : 'text-accent hover:text-yellow-300'
-                    }`}
+                    className="font-medium text-accent hover:underline"
                   >
-                    {isCopied ? '✓ Copied!' : about.contact.email}
+                    {about.contact.email}
                   </a>
+                  {isScrollcraft && <button type="button" onClick={handleEmailCopy} aria-live="polite"
+                    className="ml-3 py-2 text-white underline underline-offset-4">{copyLabel}</button>}
                 </p>
               </form>
             )}

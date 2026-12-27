@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MagneticButton from './MagneticButton'
-import { MOBILE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 
 export default function Hero({ onToggleTerminal }) {
   const sectionRef = useRef(null)
@@ -16,12 +16,11 @@ export default function Hero({ onToggleTerminal }) {
   const contentRef = useRef(null)
   const baseRef = useRef(null)
 
-  const isMobile = useMediaQuery(MOBILE_QUERY)
   const [videoFailed, setVideoFailed] = useState(false)
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const [paused, setPaused] = useState(false)
-  const still = paused || reduced
-  const useVideo = !isMobile && !videoFailed
+  const [paused, setPaused] = useState(null)
+  const still = paused ?? reduced
+  const useVideo = !videoFailed
 
   useLayoutEffect(() => {
     let cancelled = false
@@ -34,13 +33,13 @@ export default function Hero({ onToggleTerminal }) {
         return
       }
       const scrollTrigger = {
-        trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: true,
+        trigger: sectionRef.current, start: 'top top', end: 'bottom top', scrub: 0.55,
       }
-      gsap.to('.dial', { rotation: 85, scale: 1.12, ease: 'none', scrollTrigger })
+      gsap.to('.dial', { rotation: 105, scale: 1.18, ease: 'none', scrollTrigger })
       gsap.to('.waves', { xPercent: -10, yPercent: -24, ease: 'none', scrollTrigger })
       gsap.to(mediaRef.current, {
-        yPercent: 12,
-        opacity: 0.25,
+        yPercent: 16,
+        opacity: 0.15,
         ease: 'none',
         scrollTrigger,
       })
@@ -56,18 +55,20 @@ export default function Hero({ onToggleTerminal }) {
 
       boot
         .set(veilRef.current, { autoAlpha: 1, display: 'block' })
-        .set(copy, { y: 22, opacity: 0 })
-        .set(baseRef.current, { opacity: 0 })
+        .set(copy, { y: 42, opacity: 0 })
+        .fromTo('.hero-scene', { opacity: 0, scale: .88 }, { scale: 1, opacity: 1, duration: 1.4, ease: 'power3.out' }, .62)
+        .fromTo('.signal-field', { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 1.15 }, .9)
+        .set(baseRef.current, { opacity: 0 }, 0)
         .fromTo(
           powerlineRef.current,
           { scaleX: 0, scaleY: 1, opacity: 1 },
-          { scaleX: 1, duration: 0.3, ease: 'power3.inOut' },
+          { scaleX: 1, duration: 0.5, ease: 'power3.inOut' },
           0.1,
         )
-        .to(powerlineRef.current, { scaleY: 60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.3)
-        .to(veilRef.current, { autoAlpha: 0, duration: 0.3 }, 0.35)
-        .to(copy, { y: 0, opacity: 1, duration: 0.75, stagger: 0.08, ease: 'power3.out' }, 0.45)
-        .to(baseRef.current, { opacity: 1, duration: 0.7 }, 0.85)
+        .to(powerlineRef.current, { scaleY: 60, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.52)
+        .to(veilRef.current, { autoAlpha: 0, duration: 0.55 }, 0.59)
+        .to(copy, { y: 0, opacity: 1, duration: 1, stagger: 0.12, ease: 'power3.out' }, .76)
+        .to(baseRef.current, { opacity: 1, duration: 0.7 }, 1.43)
 
       // Font swaps and the other sections' ScrollTriggers can force a full
       // page layout. Finish that work before the line starts moving.
@@ -90,6 +91,16 @@ export default function Hero({ onToggleTerminal }) {
     }
   }, [reduced])
 
+  const toggleMotion = () => {
+    // A browser blocking autoplay may require play() inside the tap itself.
+    if (still) {
+      mediaRef.current.querySelector('video')?.play()?.catch(error => {
+        if (error.name === 'NotAllowedError') setPaused(true)
+      })
+    }
+    setPaused(!still)
+  }
+
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })
 
   return (
@@ -97,13 +108,14 @@ export default function Hero({ onToggleTerminal }) {
       id="hero"
       ref={sectionRef}
       className="hero-section"
+      data-motion={still ? 'paused' : 'running'}
       aria-label="Hero section"
     >
       <div className="hero-scene" aria-hidden="true">
         <Signal />
 
         <div ref={mediaRef} className="hero-media">
-          <Portrait useVideo={useVideo} setVideoFailed={setVideoFailed} still={still} />
+          <Portrait useVideo={useVideo} setVideoFailed={setVideoFailed} still={still} scrollcraft onBlocked={setPaused} />
         </div>
       </div>
 
@@ -113,7 +125,7 @@ export default function Hero({ onToggleTerminal }) {
         <p className="discipline">IT Support <span>/</span> Cyber Operations</p>
         <h1 className="hero-name">Sandeep{' '}<br />Pokharel<span>.</span></h1>
         <p className="hero-tagline">
-          I work in IT support at Dakota State University and study Cyber Operations. After hours, I build and secure my own cloud infrastructure.
+          I study Cyber Operations and work in IT support at Dakota State University. After hours, I run the homelab that hosts this site.
         </p>
         <div className="hero-ctas">
           <MagneticButton as="button" onClick={() => scrollTo('projects')} className="btn-primary" id="hero-cta-projects">
@@ -126,10 +138,10 @@ export default function Hero({ onToggleTerminal }) {
       </div>
       <div className="hero-base" ref={baseRef}>
         <Socials />
-        {useVideo && !reduced && (
-          <button className="motion-control" aria-label={paused ? 'Play portrait' : 'Pause portrait'}
-            onClick={() => setPaused(!paused)}>
-            {paused ? <Play size={13} fill="currentColor" /> : <Pause size={13} fill="currentColor" />}
+        {useVideo && (
+          <button className="motion-control" aria-label={still ? 'Play portrait' : 'Pause portrait'}
+            onClick={toggleMotion}>
+            {still ? <Play size={13} fill="currentColor" /> : <Pause size={13} fill="currentColor" />}
           </button>
         )}
       </div>

@@ -82,14 +82,7 @@
   box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   opacity: 0;
   pointer-events: none;
-  /* The pill is fixed and centred on the *viewport*, so when the drawer opens
-     it has to be recentred over the narrowed page by hand — see the
-     `body.chat-open` rule below. That shift rides the drawer's own tokens so
-     the pill, the page and the panel land on the same frame. */
-  transition:
-    opacity 0.4s ease,
-    transform var(--drawer-close-dur) var(--drawer-close-ease),
-    max-width var(--drawer-close-dur) var(--drawer-close-ease);
+  transition: opacity 0.4s ease;
   white-space: nowrap;
   max-width: 92vw;
   overflow-x: auto;
@@ -117,9 +110,7 @@
   min-height: 100vh;
   min-height: 100dvh;
   /* Lets the portrait and the copy size themselves in `cqw` — the hero's own
-     width — rather than `vw`. The two differ whenever the chat drawer has
-     taken its 20rem, which is exactly when the copy used to run into the
-     face on a laptop. */
+     width. */
   container-type: inline-size;
 }
 
@@ -145,7 +136,7 @@
    take up to 42cqw (see `.hero-portrait`), the copy gets what is left after
    the 4rem gutter and a 1rem gap. On a wide desktop none of this bites — the
    portrait is still height-bound and the copy still caps at 48rem — but on
-   a 1024–1366px laptop with the chat open (hero ≈ 700–1050px) everything
+   a smaller laptop everything
    scales down together instead of overlapping. The `vw` rules above are the
    fallback for browsers without container units. */
 @supports (width: 1cqw) {
@@ -253,7 +244,7 @@
 }
 
 /* Height-bound on a wide screen (the crop lands at the shoulders), but never
-   wider than 42% of the hero, so a narrow hero — a laptop with the chat open —
+   wider than 42% of the hero, so a narrow hero
    shrinks the portrait instead of sliding it under the copy. Width drives and
    the aspect ratio gives the height back; the image is bottom-anchored, so a
    shorter portrait still sits on the floor of the section. */
@@ -380,35 +371,13 @@
 
 /* The pill carries six links plus three CTAs — roughly 1000px at the default
    2rem gap. That overruns its own `max-width: 92vw` on a 1024–1280px laptop
-   (and on any screen once the 20rem chat drawer takes its bite), at which point
+   at which point
    `overflow-x: auto` quietly hides links behind a sideways scroll. Tightening
    the rhythm keeps every link reachable without touching the large-desktop look. */
 @media (min-width: 768px) and (max-width: 1200px) {
   .navbar-pill {
     gap: 1.1rem;
     padding: 0.55rem 1.1rem;
-  }
-}
-
-/* The gap and padding are deliberately NOT tightened further when the chat
-   opens — that made the pill snap narrower on the frame the drawer slid in.
-   Below 1200px the rule above has already tightened it whether or not the
-   chat is open, so the rhythm never changes mid-animation. */
-
-/* From `lg` up the page keeps 20rem clear for the drawer, so the pill moves
-   its centre 10rem left to sit over what is left of the page — otherwise its
-   right end lands on the drawer header (it is fixed to the viewport and at
-   `z-index: 100` against the drawer's 50). The cap keeps it from reaching
-   under the panel on a 1024–1200px laptop, where the remaining page is
-   narrower than the pill; it then scrolls sideways as it does on a phone. */
-@media (min-width: 1024px) {
-  body.chat-open .navbar-pill {
-    transform: translateX(calc(-50% - 10rem));
-    max-width: calc(100vw - 20rem - 2rem);
-    transition:
-      opacity 0.4s ease,
-      transform var(--drawer-open-dur) var(--drawer-open-ease),
-      max-width var(--drawer-open-dur) var(--drawer-open-ease);
   }
 }
 
@@ -443,16 +412,6 @@
     padding-bottom: 0.6rem;
     margin-top: -0.6rem;
     margin-bottom: -0.6rem;
-  }
-}
-
-/* Below `lg` the page makes no room for the drawer — it just slides over the
-   top, and the pill would float above the conversation. Fade it out for as
-   long as the chat is open; from `lg` up the rule above recentres it instead. */
-@media (max-width: 1023px) {
-  body.chat-open .navbar-pill {
-    opacity: 0;
-    pointer-events: none;
   }
 }
 

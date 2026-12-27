@@ -11,11 +11,6 @@ html {
    the mobile URL bar never collapses, so a `100vh` body (the *large* viewport)
    hid its last ~90px behind the browser chrome on every screenful. The plain
    `vh` line stays first as the fallback for browsers without `dvh`. */
-/* NOTE: `body` itself is never animated for the chat drawer. It is the scroll
-   container and the scroller every ScrollTrigger is bound to, so transitioning
-   its `margin-right` made the whole scroll system recalculate on every frame.
-   The drawer makes room by padding `.page-shell` (App.jsx) instead — see the
-   CHAT DRAWER block for the shared open/close timing. */
 body {
   height: 100vh;
   height: 100dvh;
@@ -24,18 +19,10 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* The chat drawer deliberately does NOT set a margin on `body`, and the pill
-   deliberately does not slide to compensate for one. App.jsx pads the content
-   wrapper instead — see the note there. The pill only fades. */
-
 /* ============================================================
    GLOBAL DESIGN TOKENS
    ============================================================ */
 :root {
-  /* Chat drawer motion. Open is long and settles on an expo-out; close is a
-     ~60% ease-in so dismissing feels responsive. Everything that moves with
-     the drawer (the panel, the page-shell padding) reads these so they stay
-     one motion. */
   --drawer-open-dur: 0.7s;
   --drawer-open-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --drawer-close-dur: 0.42s;
@@ -631,28 +618,6 @@ body {
   12%  { opacity: 1; }
   85%  { opacity: 0.9; }
   100% { opacity: 0;   transform: translateY(300%); }
-}
-
-/* From `lg` up the page makes room for the drawer by padding this wrapper.
-   `20rem` MUST equal the drawer's `sm:w-80` — an earlier version padded 28rem
-   against a 20rem drawer and left a 128px strip of bare background. The
-   padding shares the drawer's timing so the content glides aside exactly as
-   the panel fills the gap. This is a per-frame layout, which is the price of
-   the two moving together; below `lg` the drawer just slides over the page. */
-.page-shell {
-  transition: padding-right var(--drawer-close-dur) var(--drawer-close-ease);
-}
-
-@media (min-width: 1024px) {
-  body.chat-open .page-shell {
-    padding-right: 20rem;
-    transition: padding-right var(--drawer-open-dur) var(--drawer-open-ease);
-  }
-}
-
-.chat-drawer-input {
-  /* iOS zooms the whole page in when a focused field is under 16px. */
-  font-size: 16px;
 }
 
 /* ============================================================

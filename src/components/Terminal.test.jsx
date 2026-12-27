@@ -130,6 +130,27 @@ describe('Terminal UI', () => {
     });
   });
 
+  it('supports multi-line drafts, explicit send, and confirmation before clearing', async () => {
+    render(<Terminal isOpen={true} />);
+    const input = screen.getByRole('textbox');
+    const button = name => screen.getByRole('button', { name });
+    expect(button('Send message')).toBeDisabled();
+    fireEvent.change(input, { target: { value: 'What is ShiftSentry?' } });
+    fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });
+    expect(globalThis.fetch).not.toHaveBeenCalled();
+    fireEvent.click(button('Send message'));
+    await screen.findByText('Hello');
+    expect(button('Copy')).toBeEnabled();
+    fireEvent.click(button('New chat'));
+    fireEvent.click(button('Cancel'));
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+    fireEvent.click(button('New chat'));
+    fireEvent.click(button('Clear chat'));
+    expect(screen.queryByText('Hello')).toBeNull();
+    expect(button('Tell me about ShiftSentry')).toBeEnabled();
+    expect(input).toHaveFocus();
+  });
+
   it('hides the drawer from assistive tech and keyboard focus while closed', () => {
     const { container } = render(<Terminal isOpen={false} />);
     const panel = container.querySelector('[aria-label="Digital Sandeep AI chat"]');

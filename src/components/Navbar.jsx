@@ -11,12 +11,15 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  const progress = useRef(null)
   const toggle = useRef(null)
   const navigation = useRef(null)
 
   useEffect(() => {
     function update() {
       const current = links.findLast(({ id }) => document.getElementById(id)?.getBoundingClientRect().top <= 150)
+      const { scrollTop, scrollHeight, clientHeight } = document.body
+      progress.current.style.transform = `scaleX(${scrollTop / Math.max(1, scrollHeight - clientHeight)})`
       setActive(current?.id ?? '')
       setScrolled(document.body.scrollTop > 32)
     }
@@ -38,6 +41,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
 
   return (
     <header className={`masthead ${scrolled || open ? 'solid' : ''}`}>
+      <div className="reading-progress" ref={progress} aria-hidden="true" />
       <div className="mast-inner">
         <a href="#hero" className="brand" onClick={() => setOpen(false)} aria-label="Sandeep Pokharel, home">
           <img src="/scrollcraft.svg" alt="" width="54" height="31" />

@@ -1,3 +1,4 @@
+import { resumePlugin } from './tools/resume.js'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { llmsTxtPlugin } from './tools/llmsTxt.js'
@@ -5,7 +6,7 @@ import { staticContentPlugin } from './tools/staticContent.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), llmsTxtPlugin(), staticContentPlugin()],
+  plugins: [react(), llmsTxtPlugin(), staticContentPlugin(), resumePlugin()],
   test: {
     globals: true,
     environment: 'jsdom',

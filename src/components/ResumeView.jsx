@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from 'react'
+import { ArrowLeft } from 'lucide-react'
+import { isScrollcraft } from '../view'
+import { useRef, useEffect, useState, useCallback } from 'react'
 import { about, resumeSkills, experience, education, certifications } from '../data/skills'
 import { projects } from '../data/projects'
 
@@ -20,6 +22,7 @@ const CloseIcon = () => (
 const displayUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 export default function ResumeView({ onClose }) {
+  const back = useRef(null)
   const [isClosing, setIsClosing] = useState(false)
 
   const handleClose = useCallback(() => {
@@ -28,12 +31,15 @@ export default function ResumeView({ onClose }) {
   }, [onClose])
 
   useEffect(() => {
+    const trigger = document.activeElement
+    back.current.focus({ preventScroll: true })
     const handleKey = (e) => { if (e.key === 'Escape') handleClose() }
     document.addEventListener('keydown', handleKey)
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', handleKey)
       document.body.style.overflow = ''
+      trigger?.focus({ preventScroll: true })
     }
   }, [handleClose])
 
@@ -48,13 +54,26 @@ export default function ResumeView({ onClose }) {
     >
       {/* ── Control bar (hidden in print) ─────────────────────────────────────── */}
       <div className="resume-controls no-print">
-        <button onClick={handleClose} className="resume-ctrl-btn" aria-label="Back to Portfolio">
-          <CloseIcon /> Back to Portfolio
+        <button ref={back} onClick={handleClose} className="resume-ctrl-btn" aria-label="Back to Portfolio">
+          {isScrollcraft ? <><ArrowLeft size={16} /> Back</> : <><CloseIcon /> Back to Portfolio</>}
         </button>
+        {isScrollcraft ? <>
+          <nav aria-label="Resume sections">
+            {['Experience', 'Projects', 'Education', 'Skills'].map(section => (
+              <button key={section} onClick={() => document.getElementById('resume-' + section).scrollIntoView()}>
+                {section}
+              </button>
+            ))}
+          </nav>
+          <a href="/Sandeep-Pokharel-Resume.pdf" download className="resume-ctrl-btn resume-ctrl-btn--primary">
+            <DownloadIcon /> Download PDF
+          </a>
+        </> : <>
         <span className="resume-ctrl-title">{about.name} | Resume</span>
         <button onClick={() => window.print()} className="resume-ctrl-btn resume-ctrl-btn--primary" aria-label="Download PDF">
           <DownloadIcon /> Download PDF
         </button>
+        </>}
       </div>
 
       {/* ── Scrollable resume container ─────────────────────────────────────────── */}
@@ -70,6 +89,17 @@ export default function ResumeView({ onClose }) {
               HEADER — dynamic from about{}
           ═══════════════════════════════════════════════════════════════════ */}
           <h1 className="resume-name">{about.name}</h1>
+          {isScrollcraft && (
+            <div className="resume-intro no-print">
+              <p>IT Support · Cyber Operations</p>
+              <div>
+                <a href={`mailto:${about.contact.email}`}>{about.contact.email}</a>
+                <span>{about.contact.location}</span>
+                <a href={about.contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+                <a href={about.contact.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+          )}
           {/* Contact info — plain text, no icons, ATS-safe */}
           <p className="resume-contact-row">
             <a href={`mailto:${about.contact.email}`} className="resume-contact-link">
@@ -96,7 +126,7 @@ export default function ResumeView({ onClose }) {
           {/* ═══════════════════════════════════════════════════════════════════
               EXPERIENCE — dynamic from experience[]
           ═══════════════════════════════════════════════════════════════════ */}
-          <section className="resume-section">
+          <section id="resume-Experience" className="resume-section">
             <h2 className="resume-section-title">Experience</h2>
 
             {experience.map((job) => {
@@ -131,7 +161,7 @@ export default function ResumeView({ onClose }) {
           {/* ═══════════════════════════════════════════════════════════════════
               PROJECTS — dynamic from projects[]
           ═══════════════════════════════════════════════════════════════════ */}
-          <section className="resume-section">
+          <section id="resume-Projects" className="resume-section">
             <h2 className="resume-section-title">Projects</h2>
 
             {projects.filter(p => !p.hideOnResume).map((p) => {
@@ -177,7 +207,7 @@ export default function ResumeView({ onClose }) {
           {/* ═══════════════════════════════════════════════════════════════════
               EDUCATION — dynamic from education[]
           ═══════════════════════════════════════════════════════════════════ */}
-          <section className="resume-section">
+          <section id="resume-Education" className="resume-section">
             <h2 className="resume-section-title">Education</h2>
 
             {education.map((edu) => (
@@ -228,7 +258,7 @@ export default function ResumeView({ onClose }) {
               SKILLS — dynamic from skills[]
               Plain-text rows only — no icons, bars, or SVGs (ATS-safe).
           ═══════════════════════════════════════════════════════════════════ */}
-          <section className="resume-section">
+          <section id="resume-Skills" className="resume-section">
             <h2 className="resume-section-title">Skills</h2>
             <div className="resume-skills-grid">
               {resumeSkills.map((group) => (

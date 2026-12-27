@@ -42,7 +42,9 @@ flowchart LR
     chat -->|Generate reply| gemini["Google Gemini"]
 ```
 
-Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. In Scrollcraft, use the pause button below the portrait to stop playback. Reduced motion keeps the Scrollcraft poster still. Phones download a WebP portrait instead.
+Vite builds the React site into static files. Nginx serves them from a Docker container on my Ubuntu Hyper-V VM. On desktop, the opening video plays silently and pauses when you scroll past it. Classic uses a WebP portrait on phones. Scrollcraft plays a smaller cut of the same loop on phones and desktops. The control below the portrait pauses or resumes motion. Reduced motion and autoplay restrictions leave the play button available.
+
+Scrollcraft includes project filters, expandable build notes and a core skills switch. Its résumé viewer links to a [one-page PDF](https://sandeeppokharel.com.np/Sandeep-Pokharel-Resume.pdf) generated from portfolio data by [the Vite plugin](tools/resume.js). The build checks that the print copy still fits. Classic keeps the browser print dialog. Both layouts share the chat controls and saved conversation.
 
 The Node API runs beside the static site on SandeepCloud. Nginx supplies the visitor address. Private Redis admits 10 requests per rolling minute per IP and counts each question sent to Gemini once against daily budgets. If Redis is unavailable, the API returns 503 and the static site still works. Published project overviews and selected starter questions can be answered from portfolio data. Other questions send up to 16 recent messages to Gemini with an 800-token output cap.
 

@@ -1,21 +1,6 @@
-// Regrade the original video, poster and mobile portrait with the same ink curve.
-// Yellow highlights become orange, while blue light becomes warm silver.
 export function Signal() {
   return (
     <svg className="dial" viewBox="0 0 600 600" fill="none" stroke="currentColor">
-      <defs>
-        <filter id="ink" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-          <feColorMatrix values=".52 .42 .22 0 -.045
-                                  -.24 .55 .69 0 -.06
-                                  -.35 .45 .85 0 -.075
-                                  0 0 0 1 0" />
-          <feComponentTransfer>
-            <feFuncR type="gamma" amplitude="1.15" exponent="1.14" offset=".035" />
-            <feFuncG type="gamma" amplitude=".95" exponent="1.17" offset=".035" />
-            <feFuncB type="gamma" amplitude=".86" exponent="1.21" offset=".035" />
-          </feComponentTransfer>
-        </filter>
-      </defs>
       <g opacity=".32">
         <circle cx="300" cy="300" r="280" strokeDasharray="1 6" />
         <circle cx="300" cy="300" r="241" />
