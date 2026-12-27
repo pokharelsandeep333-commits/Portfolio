@@ -25,7 +25,7 @@
 .chat-confirm button { color: var(--accent); }
 .chat-stream {
   flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 22px 26px;
-  position: relative; scrollbar-width: thin; scrollbar-color: #454545 transparent;
+  position: relative;
 }
 .chat-start { position: relative; padding-top: clamp(60px, 13svh, 144px); }
 .chat-start h2 {
@@ -116,7 +116,7 @@
   width: min(290px, 100vw - 52px); max-height: calc(100dvh - 114px);
   background: #0d1e36; border: 1px solid #98bde73d; border-radius: 16px;
   padding: 6px; box-shadow: 0 14px 42px #0008, inset 0 1px #ffffff09;
-  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  overflow-y: auto; overscroll-behavior: contain;
   transform-origin: 16% bottom; transition: transform .22s cubic-bezier(.2,.85,.3,1), opacity .16s;
 }
 .model-menu[aria-hidden=true] {

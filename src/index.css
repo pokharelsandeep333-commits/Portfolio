@@ -67,22 +67,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================================
-   CUSTOM SCROLLBAR
-   ============================================================ */
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--accent-ink);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-hover);
-}
+/* Keep wheel, touch and keyboard scrolling on every surface. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 /* ============================================================
    SELECTION
