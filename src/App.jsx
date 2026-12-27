@@ -1,8 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useChatDrawer } from './hooks/useChatDrawer'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
+import { isAfterglow } from './design'
+import ClassicNavbar from './components/ClassicNavbar'
+import ClassicHero from './components/ClassicHero'
+import AfterglowNavbar from './components/Navbar'
+import AfterglowHero from './components/Hero'
 import Skills from './components/Skills'
 import About from './components/About'
 import Experience from './components/Experience'
@@ -16,6 +19,9 @@ import Terminal from './components/Terminal'
 const HomelabMap = lazy(() => import('./components/HomelabMap'))
 
 export default function App() {
+  const afterglow = isAfterglow()
+  const Navbar = afterglow ? AfterglowNavbar : ClassicNavbar
+  const Hero = afterglow ? AfterglowHero : ClassicHero
   const [isResumeOpen, setIsResumeOpen] = useState(false)
   const [isTerminalOpen, setIsTerminalOpen] = useState(false)
 
@@ -67,18 +73,18 @@ export default function App() {
 
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
-      <About />
+      <About afterglow={afterglow} />
+      {!afterglow && <><Experience /><Skills /></>}
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
-        <HomelabMap />
+        <HomelabMap afterglow={afterglow} />
       </Suspense>
-      <Projects />
-      <Experience />
-      <Skills />
+      <Projects afterglow={afterglow} />
+      {afterglow && <><Experience afterglow /><Skills afterglow /></>}
       <Certifications />
-      <Contact />
-      <Footer />
+      <Contact afterglow={afterglow} />
+      <Footer afterglow={afterglow} />
     </>
-  ), [openResume, toggleTerminal])
+  ), [afterglow, Hero, Navbar, openResume, toggleTerminal])
 
   return (
     <div className="min-h-screen text-white font-body overflow-x-clip">

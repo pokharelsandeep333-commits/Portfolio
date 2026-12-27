@@ -5,7 +5,6 @@ import { about } from '../data/skills'
 import MagneticButton from './MagneticButton'
 
 // ─── Social / location link cards (email card removed per design update) ──────
-const linkStyle = 'contact-link'
 const LINKS = [
   {
     id: 'linkedin-link',
@@ -43,7 +42,8 @@ const LINKS = [
   },
 ]
 
-export default function Contact() {
+export default function Contact({ afterglow }) {
+  const linkStyle = afterglow ? 'contact-link' : 'glass-card px-5 py-4'
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const leftRef    = useRef(null)
@@ -117,7 +117,7 @@ export default function Contact() {
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
-      <div className="contact-layout mx-auto">
+      <div className={afterglow ? 'contact-layout mx-auto' : 'max-w-6xl mx-auto'}>
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Contact</p>
           <h2 className="section-heading">Let’s <span>connect</span></h2>
@@ -128,7 +128,7 @@ export default function Contact() {
           </p>
         </div>
 
-        <div className="contents">
+        <div className={afterglow ? 'contents' : 'grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14'}>
           {/* Social / location links */}
           <div ref={leftRef} className="space-y-3">
             {LINKS.map((l) => {
@@ -185,7 +185,7 @@ export default function Contact() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="message-form space-y-5">
+              <form onSubmit={handleSubmit} className={afterglow ? 'message-form space-y-5' : 'glass-card p-6 sm:p-8 space-y-5'}>
                 <div>
                   <label htmlFor="contact-name" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Your Name

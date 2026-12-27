@@ -184,7 +184,7 @@ function ServerStack({ motion, color }) {
   )
 }
 
-export default function HomelabMap() {
+export default function HomelabMap({ afterglow }) {
   const [routeId, setRouteId] = useState('web')
   const [selected, setSelected] = useState('vm')
   const siteMotion = useMotion()
@@ -226,14 +226,13 @@ export default function HomelabMap() {
     return () => observer.disconnect()
   }, [])
 
-  // Changing what the map lists changes its height, which moves every section
-  // below it. Remeasure so their scroll triggers don't fire late.
-  const measuredRef = useRef(false)
+  // The lazy map replaces a placeholder. Its loaded height and route changes
+  // both shift the project scroll ranges beneath it.
   useEffect(() => {
-    if (measuredRef.current) ScrollTrigger.refresh()
-    measuredRef.current = true
+    ScrollTrigger.refresh()
   }, [routeId, selected, showAll])
 
+  const snapshot = <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
   const register = (id, node) => { nodesRef.current[id] = node }
   const selectRoute = (id) => {
     setRouteId(id)
@@ -250,9 +249,9 @@ export default function HomelabMap() {
             <p className="section-label">Homelab</p>
             <h2 id={`${instanceId}-heading`} className="section-heading">{homelab.heading}<br />{' '}<span>{homelab.headingAccent}</span></h2>
             <p>{homelab.intro}</p>
-            <span className="lab-snapshot"><LabIcon name="network" size={17} />My homelab / {homelab.date}</span>
+            {afterglow && snapshot}
           </div>
-          <ServerStack motion={siteMotion} color={route.id === 'web' ? 'var(--accent)' : route.color} />
+          {afterglow ? <ServerStack motion={siteMotion} color={route.id === 'web' ? 'var(--accent)' : route.color} /> : snapshot}
         </header>
 
         <div className="lab-explorer" style={{ '--lab-route': route.id === 'web' ? 'var(--accent)' : route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>

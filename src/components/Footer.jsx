@@ -1,8 +1,9 @@
-import { ArrowUp } from 'lucide-react'
+import { designHref } from '../design'
+import { ArrowUp, MoonStar, Sun } from 'lucide-react'
 import { scrollBehavior } from '../hooks/useMotion'
 import { about } from '../data/skills'
 
-export default function Footer() {
+export default function Footer({ afterglow }) {
   return (
     <footer
       className="relative py-10 px-5 sm:px-6 border-t border-white/5"
@@ -10,7 +11,7 @@ export default function Footer() {
         paddingBottom: 'max(2.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center sm:text-left">
           <span className="font-outfit font-bold text-white">
             Sandeep<span className="text-dsuGold">.</span>
@@ -62,6 +63,14 @@ export default function Footer() {
           Back to top <ArrowUp size={16} />
         </button>
       </div>
+      <nav className="design-switch" aria-label="Portfolio design">
+        <a href={designHref(false)} aria-current={!afterglow ? 'page' : undefined}>
+          <Sun size={16} aria-hidden="true" /> Classic
+        </a>
+        <a href={designHref(true)} aria-current={afterglow ? 'page' : undefined}>
+          <MoonStar size={16} aria-hidden="true" /> Afterglow
+        </a>
+      </nav>
     </footer>
   )
 }

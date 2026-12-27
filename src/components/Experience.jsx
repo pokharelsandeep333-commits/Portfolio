@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { experience, education } from '../data/skills'
 
-export default function Experience() {
+export default function Experience({ afterglow }) {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const timelineRef = useRef(null)
@@ -66,7 +66,7 @@ export default function Experience() {
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
-      <div className="career mx-auto">
+      <div className={afterglow ? 'career mx-auto' : 'max-w-5xl mx-auto'}>
         {/* Header */}
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Background</p>
@@ -88,6 +88,7 @@ export default function Experience() {
           {/* Work experience entries */}
           {experience.map((job, i) => (
             <TimelineEntry
+              afterglow={afterglow}
               key={i}
               dot="work"
               period={job.period}
@@ -113,6 +114,7 @@ export default function Experience() {
           {/* Education entries */}
           {education.map((edu, i) => (
             <TimelineEntry
+              afterglow={afterglow}
               key={`edu-${i}`}
               dot="edu"
               period={edu.period}
@@ -130,7 +132,7 @@ export default function Experience() {
 }
 
 // ─── Reusable timeline entry ──────────────────────────────────────────────────
-function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isLast }) {
+function TimelineEntry({ afterglow, dot, period, title, subtitle, badge, bullets, note, isLast }) {
   return (
     <div data-timeline-entry className={`relative pl-10 ${isLast ? 'pb-0' : 'pb-10'}`}>
       {/* Dot: the opaque backing keeps the line from showing through */}
@@ -156,7 +158,7 @@ function TimelineEntry({ dot, period, title, subtitle, badge, bullets, note, isL
       </div>
 
       {/* Card */}
-      <div className="milestone">
+      <div className={afterglow ? 'milestone' : 'glass-card p-5 sm:p-6'}>
         {/* Top row */}
         <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
           <div>
