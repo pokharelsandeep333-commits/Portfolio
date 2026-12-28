@@ -30,7 +30,7 @@ export function Orbit({ front = false }) {
       {!front && <>
         <circle cx="350" cy="350" r="301" stroke="currentColor" strokeOpacity=".5" />
         <circle cx="350" cy="350" r="316" stroke="currentColor" strokeDasharray="1 9" strokeWidth="2" />
-        <circle cx="137" cy="137" r="4" fill="#ffdbe5" />
+        <circle cx="137" cy="137" r="4" fill="#ffdcd2" />
         <circle cx="612" cy="202" r="3" fill="#fcdcc7" />
       </>}
     </svg>
