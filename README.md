@@ -19,6 +19,7 @@ I study Cyber Operations at Dakota State University and work there as an IT Supp
 - Open **Digital Sandeep** with the chat button or `Ctrl + \`. The page moves aside while you chat. Pick a Gemini model in the composer. Press Escape to close the picker or chat.
 - Ask **Digital Sandeep** “Why did you build ShiftSentry?” The assistant gets its project and experience details from the same files I edit for the site.
 - Under **Resume**, choose **Download PDF** to save a one-page resume with selectable text. A [direct download](https://sandeeppokharel.com.np/Sandeep-Pokharel-Resume.pdf) is generated from the same data at build time. Each project has room for a full walkthrough on the site and a shorter description on the resume.
+- The site has two designs. **Classic** is the default. **Afterglow** is one I made for fun, and it shows the same content. Switch between them in the footer, or [open Afterglow directly](https://sandeeppokharel.com.np/?view=afterglow).
 
 ## 🧰 Selected projects
 
@@ -64,7 +65,7 @@ Open [localhost:5173](http://localhost:5173). For chat, also start a private Red
 | --- | --- | --- |
 | `GEMINI_API_KEY` | API runtime | Portfolio-specific Gemini key. |
 | `REDIS_URL` | API runtime | Defaults to local Redis on port 6379. Compose supplies the private Redis service address. |
-| `CHAT_DAILY_PER_IP`, `CHAT_DAILY_TOTAL` | API runtime, optional | Gemini attempts per UTC day. Defaults are 30 per visitor IP and 300 overall. |
+| `CHAT_DAILY_PER_IP`, `CHAT_DAILY_TOTAL` | API runtime, optional | Questions sent to Gemini per UTC day. Defaults are 30 per visitor IP and 300 overall. |
 | `VITE_FORMSPREE_URL` | Frontend build | Public contact form endpoint. Without it, the form opens a draft in the visitor’s email app. |
 
 ## 🔄 Checks and deployment
@@ -84,5 +85,6 @@ Pull requests run ESLint, a production dependency audit, Gitleaks, and Vitest. O
 | Bio, experience, education, or skills | [Profile data](src/data/skills.js) |
 | Project cards, resume descriptions, or the project facts available to chat | [Project data](src/data/projects.js) |
 | Homelab services and routes | [Map data](src/data/homelab.js) · [Map design notes](docs/homelab-map.md) |
-| Resume layout or print styles | [Resume view](src/components/ResumeView.jsx) · [Stylesheet](src/index.css) |
+| Classic or Afterglow styles | [Classic](src/classic.css) · [Afterglow](src/afterglow.css) · [Shared styles](src/index.css) · [Design switch](src/design.js) |
+| Resume layout or print styles | [Downloadable PDF](tools/resume.js) · [Resume view](src/components/ResumeView.jsx) · [Print styles](src/index.css) |
 | Chat behavior or model order | [Chat API](server/app.js) · [Hosting decision](docs/adr/0002-sandeepcloud-chat.md) |
