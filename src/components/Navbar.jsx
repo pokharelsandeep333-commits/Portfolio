@@ -46,7 +46,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
     }}>
       <div className="top-inner">
         <a className="monogram" aria-label="Sandeep Pokharel, home" href="#hero"
-          onClick={event => { event.preventDefault(); go('hero') }}><img src="/favicon.svg" width="54" height="36" alt="" /></a>
+          onClick={event => { event.preventDefault(); go('hero') }}><img src="/monogram-afterglow.svg" width="54" height="36" alt="" /></a>
         <nav aria-label="Main navigation">
           <div className={open ? 'expanded' : ''} id="section-links" ref={links}>
             {sections.map(name => (

@@ -79,8 +79,8 @@
   position: absolute; top: -20px; left: -26px; width: calc(100% + 52px);
   height: clamp(66px, 14svh, 130px); color: var(--accent);
 }
-.constellation path { stroke: #afa0fc; }
-.constellation circle { filter: drop-shadow(0 0 5px #bbb1ff); }
+.constellation path { stroke: #e58fb0; }
+.constellation circle { filter: drop-shadow(0 0 5px #ffb59a); }
 @keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
 .assistant.is-open .constellation circle { animation: twinkle 2.5s ease-in-out infinite alternate; }
 @media (max-width: 360px) {
