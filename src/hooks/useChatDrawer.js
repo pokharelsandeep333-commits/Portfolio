@@ -8,8 +8,10 @@ import { useMediaQuery } from './useMediaQuery'
 // positions. Keep the GSAP scroll transforms on those elements untouched.
 const layers = [
   '.hero-video', '.hero-portrait', '.hero-name', '.hero-content > p',
-  '.hero-ctas > button', '.hero-scroll-hint', '.navbar-pill', '.hero-base', '.orbit',
-  '.page-shell > section:not(#hero) > div:last-child', 'footer > div', '.monogram img', '#section-links', '.top-actions button',
+  '.hero-ctas > button', '.hero-scroll-hint', '.navbar-pill',
+  '.page-shell > section:not(#hero) > div:last-child', 'footer > div',
+  // Afterglow: the canvas eases its own figures across
+  '.hero-title span', '.hero-copy', '.hero-side', '.hero-bubble', '.topbar-main', '.chapter-text', '.service', '.homelab-head > *', '.skills-head > *',
 ].join(', ')
 
 export function useChatDrawer(open) {
@@ -32,6 +34,8 @@ export function useChatDrawer(open) {
     animations.current.forEach(animation => animation.cancel())
     animations.current = []
     body.classList.toggle('chat-open', open)
+    // Afterglow settles its width classes now, before the new positions are measured
+    window.dispatchEvent(new Event('portfolio:resize'))
     if (!changed || compact) return
 
     if (anchor) body.scrollTop += anchor.getBoundingClientRect().top - top
@@ -48,7 +52,7 @@ export function useChatDrawer(open) {
       const center = element.matches('section:not(#hero) > div, footer > div, .navbar-pill')
       const dx = from.left - to.left + (center ? (from.width - to.width) / 2 : 0)
       const dy = from.top - to.top
-      const scale = element.matches('.hero-video, .hero-portrait, .hero-name, .orbit')
+      const scale = element.matches('.hero-video, .hero-portrait, .hero-name')
         ? from.height / to.height : 1
       if (!dx && !dy && scale === 1) continue
       animations.current.push(element.animate([

@@ -1,6 +1,5 @@
-import { gsap } from 'gsap'
 import { useMotion, toggleMotion } from '../hooks/useMotion'
-import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { homelab, labDelivery, labGroups, labNodes, labRoutes } from '../data/homelab'
 import './HomelabMap.css'
@@ -151,40 +150,7 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
   )
 }
 
-// The three planes illustrate services sharing one physical host.
-function ServerStack({ motion, color }) {
-  const scene = useRef(null)
-  useLayoutEffect(() => {
-    if (!motion) return
-    const context = gsap.context(() => {
-      const scrollTrigger = {
-        trigger: scene.current, start: 'top bottom', end: 'bottom 22%', scrub: .5,
-      }
-      gsap.fromTo('.rack', { rotationZ: -53 }, { rotationZ: -20, ease: 'none', scrollTrigger })
-      gsap.fromTo('.blade', { z: i => (i - 1) * 105 }, {
-        z: i => (i - 1) * 39, ease: 'power2.out', scrollTrigger,
-      })
-    }, scene)
-    return () => context.revert()
-  }, [motion])
-  return (
-    <div ref={scene} className="hardware" style={{ '--light': color }} aria-hidden="true">
-      <div className="rack-view">
-        <div className="rack">
-          {[0, 1, 2].map(i => (
-            <div className="blade" key={i}>
-              <div className="lid">{i === 2 && <img alt="" src="/monogram-afterglow.svg" width="65" />}</div>
-              <div className="ports"><i /><i /><i /></div>
-              <div className="vents" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-export default function HomelabMap({ afterglow }) {
+export default function HomelabMap() {
   const [routeId, setRouteId] = useState('web')
   const [selected, setSelected] = useState('vm')
   const siteMotion = useMotion()
@@ -249,9 +215,8 @@ export default function HomelabMap({ afterglow }) {
             <p className="section-label">Homelab</p>
             <h2 id={`${instanceId}-heading`} className="section-heading">{homelab.heading}<br />{' '}<span>{homelab.headingAccent}</span></h2>
             <p>{homelab.intro}</p>
-            {afterglow && snapshot}
           </div>
-          {afterglow ? <ServerStack motion={siteMotion} color={route.id === 'web' ? 'var(--accent)' : route.color} /> : snapshot}
+          {snapshot}
         </header>
 
         <div className="lab-explorer" style={{ '--lab-route': route.id === 'web' ? 'var(--accent)' : route.color }} data-motion={motion && inView ? 'running' : 'paused'} data-draw={!mapSeen ? 'waiting' : motion ? 'drawing' : 'done'}>

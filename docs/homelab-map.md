@@ -6,9 +6,10 @@ The portfolio's web-only map explains a curated architecture snapshot. It does n
 
 - `src/data/homelab.js`: sanitized service descriptions, routes, edges, and public evidence links. No Node-incompatible imports or browser globals.
 - `src/components/HomelabMap.jsx`: native service/route buttons, selected-service inspector, and measured SVG connections.
-- `src/components/HomelabMap.css`: colors from the active design's tokens (navy and gold in Classic), responsive container queries, visible focus, and a print exclusion.
-- `src/App.jsx`: lazy-loaded section immediately before Projects in both designs. It follows Skills in Classic and About in Afterglow. No graph package or other dependency was added.
-- `src/components/ClassicNavbar.jsx` and `src/components/Navbar.jsx`: Homelab entry in the Classic pill and the Afterglow top bar.
+- `src/components/HomelabMap.css`: colors from Classic's navy and gold tokens, responsive container queries, visible focus, and a print exclusion.
+- `src/App.jsx`: lazy-loaded section immediately before Projects in Classic. No graph package or other dependency was added.
+- `src/components/ClassicNavbar.jsx`: Homelab entry in the Classic pill.
+- `src/afterglow/Homelab.jsx`: Afterglow's 3D version. It reads the same data file, see `docs/afterglow.md`.
 
 ## Architecture evidence
 

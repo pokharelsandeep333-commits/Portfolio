@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { MOBILE_QUERY, useMediaQuery } from '../hooks/useMediaQuery'
 
-export default function HeroPortrait({ sectionRef, motion = true }) {
+export default function HeroPortrait({ sectionRef }) {
   const videoRef = useRef(null)
   const [videoFailed, setVideoFailed] = useState(false)
   const isMobile = useMediaQuery(MOBILE_QUERY)
@@ -12,10 +12,6 @@ export default function HeroPortrait({ sectionRef, motion = true }) {
     const section = sectionRef.current
     if (typeof IntersectionObserver === 'undefined') return
 
-    if (!motion) {
-      video?.pause()
-      return
-    }
     let heroInView = true
     let active = true
 
@@ -30,7 +26,6 @@ export default function HeroPortrait({ sectionRef, motion = true }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         heroInView = entry.isIntersecting
-        section.classList.toggle('offstage', !heroInView)
         if (heroInView && !document.hidden) play()
         else video?.pause()
       },
@@ -48,11 +43,10 @@ export default function HeroPortrait({ sectionRef, motion = true }) {
     return () => {
       active = false
       observer.disconnect()
-      section.classList.remove('offstage')
       document.removeEventListener('visibilitychange', onVisibilityChange)
       video?.pause()
     }
-  }, [useVideo, motion, sectionRef])
+  }, [useVideo, sectionRef])
 
   return (
     <>
@@ -77,7 +71,7 @@ export default function HeroPortrait({ sectionRef, motion = true }) {
         <video
           ref={videoRef}
           className="hero-video"
-          autoPlay={motion}
+          autoPlay
           muted
           loop
           playsInline
