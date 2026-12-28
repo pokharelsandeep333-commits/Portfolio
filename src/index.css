@@ -27,14 +27,14 @@ body {
 
   --font-display: 'Outfit Variable', sans-serif;
   --font-body: 'Inter Variable', sans-serif;
-  --accent-rgb: 185 173 255;
+  --accent-rgb: 232 74 53;
   --accent: rgb(var(--accent-rgb));
-  --accent-hover: #d3ccff;
-  --accent-ink: #14102b;
+  --accent-hover: #f7705b;
+  --accent-ink: #180508;
   --surface-rgb: 21 23 43;
   --canvas-rgb: 9 10 22;
   --panel-rgb: 32 33 62;
-  --message-end: #a08ef5;
+  --message-end: #c93a2a;
   --lab-node-bg: #17182f;
   --lab-selected-bg: #262549;
   --clr-bg: #090a16;

@@ -173,7 +173,7 @@ function ServerStack({ motion, color }) {
         <div className="rack">
           {[0, 1, 2].map(i => (
             <div className="blade" key={i}>
-              <div className="lid">{i === 2 && <img alt="" src="/favicon.svg" width="65" />}</div>
+              <div className="lid">{i === 2 && <img alt="" src="/monogram-afterglow.svg" width="65" />}</div>
               <div className="ports"><i /><i /><i /></div>
               <div className="vents" />
             </div>
