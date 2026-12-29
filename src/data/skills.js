@@ -1,8 +1,6 @@
 // ============================================================
 //  DATA — Skills
-//  Sourced from actual project usage across Molecular
-//  Zettelkasten, SandeepCloud, DQA Suite, LLM-Wiki, and
-//  Portfolio. No "learning" labels — these are all used skills.
+//  Sourced from actual project usage. No "learning" labels: these are all used skills.
 //  Exception: "Security & Networking" comes from Cyber Operations
 //  coursework labs, not personal projects. `coursework` makes the
 //  chatbot say so, and `projectItems` lists the exceptions it must
@@ -29,19 +27,19 @@ export const skills = [
   {
     category: "Cloud & DevOps",
     icon: "☁",
-    items: ["AWS EC2", "Docker / Docker Compose", "Nginx", "Cloudflare (CDN, SSL, DNS)", "GitHub Actions CI/CD", "Watchtower", "Linux (Ubuntu)", "UFW Firewall", "WSL2"],
-    highlight: ["AWS EC2", "Docker / Docker Compose", "GitHub Actions CI/CD"],
+    items: ["Docker / Docker Compose", "Terraform", "GitHub Actions CI/CD", "Linux (Ubuntu)", "Cloudflare (DNS, Tunnel, Access)", "Microsoft Azure", "AWS (EC2, IAM, CloudTrail)", "Hyper-V", "Nginx", "Tailscale", "Checkov / Trivy", "restic", "Watchtower", "UFW Firewall", "WSL2"],
+    highlight: ["Docker / Docker Compose", "Terraform", "GitHub Actions CI/CD"],
   },
   {
     category: "Web & Frameworks",
     icon: "🌐",
-    items: ["Next.js 16", "React 19", "Node.js", "Vite", "Tailwind CSS", "GSAP", "Framer Motion", "Firebase (Auth + Firestore)", "Supabase (Auth + RLS)", "Prisma", "MySQL", "PostgreSQL", "Redis", "Vercel"],
+    items: ["Next.js 16", "React 19", "Node.js", "Vite", "Tailwind CSS", "GSAP", "Framer Motion", "Firebase (Auth + Firestore)", "Supabase (Auth + RLS)", "Prisma", "PostgreSQL", "MariaDB", "Redis"],
     highlight: ["Next.js 16", "React 19", "Supabase (Auth + RLS)"],
   },
   {
     category: "AI & Data",
     icon: "🧠",
-    items: ["Google Gemini API", "Transformers.js", "Hugging Face", "Ollama", "VLLM", "Hermes Agent", "Open WebUI", "n8n", "Streamlit", "RAG Pipelines (HyDE)", "Vector Embeddings", "gray-matter", "Semantic Search"],
+    items: ["Google Gemini API", "Transformers.js", "Hugging Face", "Ollama", "VLLM", "Hermes Agent", "Open WebUI", "n8n", "Streamlit", "RAG Pipelines (HyDE)", "Vector Embeddings", "Semantic Search"],
     highlight: ["Google Gemini API", "Transformers.js", "RAG Pipelines (HyDE)"],
   },
   {
@@ -53,7 +51,7 @@ export const skills = [
   {
     category: "Tools & Platforms",
     icon: "🔧",
-    items: ["Git / GitHub", "VS Code", "SQLite", "Docker Hub", "Obsidian", "Vitest", "ESLint", "Postman", "Google Stitch", "AdGuard Home", "Raspberry Pi", "Tailscale", "Proxmox"],
+    items: ["Git / GitHub", "VS Code", "SQLite", "Docker Hub", "Obsidian", "Vitest", "ESLint", "Postman", "AdGuard Home", "Uptime Kuma", "Nextcloud"],
     highlight: ["Git / GitHub", "Docker Hub"],
   },
 ];
@@ -74,7 +72,7 @@ export const resumeSkills = [
   },
   {
     category: "Tools",
-    items: ["Git / GitHub", "Docker", "Vitest", "Obsidian", "Tailscale", "AdGuard Home", "Proxmox"],
+    items: ["Git / GitHub", "Docker", "Terraform", "Tailscale", "Vitest", "AdGuard Home", "Obsidian"],
   },
   {
     category: "Lib & Frameworks",
@@ -82,7 +80,7 @@ export const resumeSkills = [
   },
   {
     category: "Cloud",
-    items: ["AWS EC2", "Nginx", "Cloudflare", "GitHub Actions", "Vercel", "Supabase", "Redis"],
+    items: ["Microsoft Azure", "AWS", "Cloudflare", "Hyper-V", "GitHub Actions", "Nginx", "Supabase"],
   },
   {
     category: "AI & Automation",
@@ -101,17 +99,17 @@ export const about = {
   bio: [
     "Cyber Operations sophomore at Dakota State University, originally from Kathmandu, Nepal. I like building things that work and figuring out why things break.",
     "My day job is IT Support at DSU: deploying hardware, troubleshooting networks, managing Intune enrollment, and making sure students and faculty can actually get work done. I also run the live broadcasts for DSU athletics and esports: switching cameras, mixing audio, and keeping the stream up while the game is happening.",
-    "After hours I build my own infrastructure: self-hosted cloud storage on my homelab, an AI platform that answers from my personal notes, automation tools for the helpdesk, and a home SOC that watches my servers. Most of it runs in Docker on servers I manage.",
+    "After hours I build and run my own infrastructure. My homelab laptop hosts my cloud storage, this site, and a home SOC that watches my servers. I also built a shift tracker for people with several jobs, an AI search over my own notes, and an inspection tool for the helpdesk.",
   ],
   details: [
     { label: "Education", val: "B.S. Cyber Operations", sub: "Dakota State University · Fall 2025 to Present" },
     { label: "Current Role", val: "IT Support Desk Technician", sub: "DSU Information Technology Services · May 2026 to Present" },
     { label: "Also At DSU", val: "Multimedia Streaming Technician", sub: "DSU Information Technology Services · August 2026 to Present" },
     { label: "Location", val: "Madison, South Dakota", sub: "Originally from Kathmandu, Nepal" },
-    { label: "Languages", val: "English · Nepali · Hindi", sub: "Trilingual" },
+    { label: "Languages", val: "English · Nepali · Hindi", sub: "Spoken languages" },
     { label: "Interests", val: "DevOps · Cloud · DevSecOps · SOC · AI · Network Engineering", sub: "Career focus areas" },
   ],
-  tags: ["IT Support", "Security-Minded", "Self-Taught Builder", "Cross-Cultural Communicator"],
+  tags: ["IT Support", "Security Monitoring", "Self-Hosting", "Live Broadcasting"],
   contact: {
     email: "contact@sandeeppokharel.com.np",
     linkedin: "https://www.linkedin.com/in/sandeeppokharel333",
@@ -133,14 +131,14 @@ export const experience = [
     location: "Madison, SD",
     type: "Part-time",
     bullets: [
-      "Provide technical support for students and faculty, troubleshooting hardware, software, and network connectivity issues across university devices.",
-      "Image, configure, and enroll workstations securely with FOG Project and Microsoft Intune.",
-      "Administer Active Directory user accounts, set up multi-factor authentication (MFA), and reset passwords securely.",
+      "Troubleshoot hardware, software, and network problems for students and faculty on university devices.",
+      "Image, configure, and enroll workstations with FOG Project and Microsoft Intune.",
+      "Manage Active Directory accounts, set up multi-factor authentication (MFA), and reset passwords.",
     ],
     resumeBullets: [
-      "Troubleshoot hardware, software, and network issues for students and faculty across university devices.",
-      "Image and enroll workstations securely using FOG Project and Microsoft Intune device management.",
-      "Administer Active Directory accounts, multi-factor authentication, and secure password resets.",
+      "Troubleshoot hardware, software, and network problems for students and faculty on university devices.",
+      "Image, configure, and enroll workstations with FOG Project and Microsoft Intune.",
+      "Manage Active Directory accounts, multi-factor authentication, and password resets.",
     ],
   },
   {
@@ -159,7 +157,7 @@ export const experience = [
     // Condensed to three single-line bullets so the PDF resume stays on one page.
     resumeBullets: [
       "Operate live vMix and OBS broadcasts for DSU athletics and esports, switching video and mixing audio live.",
-      "Build reusable vMix scenes and Stream Deck layouts that cut event setup time and standardize production.",
+      "Build reusable vMix scenes and Stream Deck layouts so each event takes less time to set up.",
       "Set up and troubleshoot cameras, cabling, capture cards, encoders, and streaming hardware during events.",
     ],
   },
@@ -175,8 +173,8 @@ export const education = [
     period: "Fall 2025 to Present",
     location: "Madison, SD",
     bullets: [
-      "Pursuing a B.S. in Cyber Operations with a minor in Network Security Administration (4.0 GPA). Interests: DevOps, cloud, DevSecOps, security operations (SOC), AI, and network engineering.",
-      "Relevant Coursework: Networking, Reverse Engineering, Malware Analysis, Routing and Switching, Windows and Linux Administration, Operating Environments",
+      "Minor in Network Security Administration. 4.0 GPA.",
+      "Relevant coursework: Networking, Reverse Engineering, Malware Analysis, Routing and Switching, Windows and Linux Administration, Operating Environments",
     ],
   },
 ];

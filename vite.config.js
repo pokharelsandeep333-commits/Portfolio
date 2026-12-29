@@ -3,10 +3,11 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { llmsTxtPlugin } from './tools/llmsTxt.js'
 import { staticContentPlugin } from './tools/staticContent.js'
+import { pagesPlugin } from './tools/pages.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), llmsTxtPlugin(), staticContentPlugin(), resumePlugin()],
+  plugins: [react(), llmsTxtPlugin(), staticContentPlugin(), pagesPlugin(), resumePlugin()],
   test: {
     globals: true,
     environment: 'jsdom',

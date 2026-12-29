@@ -27,7 +27,8 @@ I study Cyber Operations at Dakota State University and work there as an IT Supp
 | --- | --- |
 | 🛡️ [ShiftSentry](https://github.com/pokharelsandeep333-commits/ShiftSentry) | I needed to know whether I could pick up another campus shift. ShiftSentry adds my scheduled hours to the hours I've worked and checks the total against my weekly cap. |
 | 💻 [DQA Automation Suite](https://github.com/pokharelsandeep333-commits/DQA-Automation) | We used to type serial numbers, battery stats, and storage details by hand. My PowerShell and WPF tool reads them through WMI/CIM when a technician starts a laptop inspection. |
-| 🔎 [Home SOC Lab](https://github.com/pokharelsandeep333-commits/wazuh-home-soc) | I write Wazuh detection rules for my servers and AWS account. The repo includes the test events I replay to check that the rules still catch what they should. |
+| ☁️ [SandeepCloud](https://github.com/pokharelsandeep333-commits/SandeepCloud-IAC) | My servers were live before I wrote any Terraform for them. The repo manages my Cloudflare zone and an Azure VM, scans every pull request, and holds the scripts that restore SandeepCloud from a backup. |
+| 🔎 [Home SOC Lab](https://github.com/pokharelsandeep333-commits/wazuh-home-soc) | I write Wazuh detection rules for my own servers. The repo includes the test events I replay to check that the rules still catch what they should. |
 | 📚 [Private RAG Search Engine](https://github.com/pokharelsandeep333-commits/Molecular-Zettelkasten) | I can ask a question about my Obsidian vault. The app searches local embeddings for relevant notes and sends those notes to Gemini with my question. |
 
 ## 🗺️ How a request reaches the site

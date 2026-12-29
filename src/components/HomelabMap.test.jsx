@@ -85,7 +85,7 @@ describe('Homelab map', () => {
     const content = JSON.stringify({ labNodes, labRoutes })
     expect(content).not.toMatch(/\b(?:\d{1,3}\.){3}\d{1,3}\b|\.ts\.net\b|[A-Z]:\\|https?:\/\/(?:localhost|127\.)/i)
     for (const node of Object.values(labNodes)) {
-      for (const link of node.links) expect(link.href).toMatch(/^https:\/\//)
+      for (const link of node.links) expect(link.href).toMatch(/^(https:\/\/|\/[a-z-]+$)/)
     }
   })
 })

@@ -67,6 +67,17 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Moving between pages: the menu stays put, the old page fades out and the new
+   one rises in. Set by hooks/useSiteNavigation.js. */
+.navbar-pill, .topbar { view-transition-name: site-nav; }
+::view-transition { background: var(--clr-bg); pointer-events: none; }
+::view-transition-old(root) { animation: page-out .14s ease-in both; }
+::view-transition-new(root) { animation: page-in .34s .1s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 12px; } }
+/* Focus moves to the new page for keyboards and screen readers, not as a target. */
+h1:focus, section:focus { outline: none; }
+
 /* Keep wheel, touch and keyboard scrolling on every surface. */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }

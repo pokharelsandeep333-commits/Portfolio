@@ -58,7 +58,7 @@ describe('Terminal UI', () => {
     ]);
 
     fireEvent.click(screen.getByRole('option', { name: 'Gemini 3.8 Flash' }));
-    fireEvent.click(screen.getByRole('button', { name: 'What have you built with AWS?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'How does your home SOC work?' }));
     expect(picker).toBeDisabled();
     await screen.findByText('Couldn’t get a reply. Try again or choose another model.');
 
@@ -71,7 +71,7 @@ describe('Terminal UI', () => {
 
     const requests = globalThis.fetch.mock.calls.map(([, options]) => JSON.parse(options.body));
     expect(requests.map(({ model }) => model)).toEqual(['gemini-3.8-flash', 'gemini-3.5-flash-lite']);
-    expect(requests[1].messages).toContainEqual({ role: 'user', content: 'What have you built with AWS?' });
+    expect(requests[1].messages).toContainEqual({ role: 'user', content: 'How does your home SOC work?' });
   });
 
   it('closes the model list first and keeps the previous choice on Escape', () => {
@@ -94,7 +94,7 @@ describe('Terminal UI', () => {
     globalThis.fetch.mockResolvedValueOnce({ status: 200, json: async () => ({ response: 'Backup reply', model: 'gemini-3.5-flash-lite' }) });
     const note = 'Gemini 4 Hydrogen was busy, so Gemini 3.5 Flash-Lite answered.';
     const { unmount } = render(<Terminal isOpen={true} />);
-    fireEvent.click(screen.getByRole('button', { name: 'What have you built with AWS?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'How does your home SOC work?' }));
     await screen.findByText(note);
     unmount();
 

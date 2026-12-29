@@ -10,17 +10,18 @@ import { projects } from '../src/data/projects.js'
 
 const ROOT = '<div id="root"></div>'
 
-const escape = value => String(value)
+export const escape = value => String(value)
   .replaceAll('&', '&amp;')
   .replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;')
 
-const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`
-const link = (href, label) => `<a href="${escape(href)}" rel="noopener noreferrer">${escape(label)}</a>`
+export const list = items => `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>`
+export const link = (href, label) => `<a href="${escape(href)}" rel="noopener noreferrer">${escape(label)}</a>`
 
 function projectHtml(project) {
   const links = [
+    project.page && link('https://sandeeppokharel.com.np' + project.page, `${project.title} write-up`),
     project.demo && link(project.demo, `${project.title} live site`),
     project.github && link(project.github, `${project.title} source on GitHub`),
   ].filter(Boolean)

@@ -3,6 +3,7 @@ import { useMotion, toggleMotion } from '../hooks/useMotion'
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { homelab, labDelivery, labGroups, labNodes, labRoutes } from '../data/homelab'
+import { siteHref } from '../design'
 import './HomelabMap.css'
 
 function LabIcon({ name, size = 20 }) {
@@ -40,7 +41,9 @@ function ServiceDetails({ node, panelId, mobile = false }) {
       <h4>The decision behind it</h4>
       <p>{node.decision}</p>
       <ul className="lab-facts">{node.facts.map(fact => <li key={fact}>{fact}</li>)}</ul>
-      {node.links.map(link => <a className="lab-evidence" key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<LabIcon name="external" size={15} /></a>)}
+      {node.links.map(link => link.href.startsWith('/')
+        ? <a className="lab-evidence" key={link.href} href={siteHref(link.href)}>{link.label}<LabIcon name="arrow" size={15} /></a>
+        : <a className="lab-evidence" key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<LabIcon name="external" size={15} /></a>)}
     </aside>
   )
 }
@@ -123,7 +126,7 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
           d = elbow([[aLeft, ay], [leftLane, ay], [leftLane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
         } else if (from === 'vm') {
           d = elbow([[aRight, ay], [middleLane, ay], [middleLane, by], [stacked ? bRight : bLeft, by]])
-        } else if (from === 'windows' || from === 'cloudtrail') {
+        } else if (from === 'windows' || from === 'dns') {
           const lane = middleLane + (from === 'windows' ? -4 : 4)
           d = elbow([[ax, a.top - bounds.top], [ax, a.top - bounds.top - 12], [lane, a.top - bounds.top - 12], [lane, by], [stacked ? bRight : bLeft, by]])
         } else if (to === 'discord') {

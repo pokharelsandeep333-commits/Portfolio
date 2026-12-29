@@ -8,6 +8,7 @@ import { ArrowUpRight, Pause, Play, Sparkles, Globe2, Mail } from 'lucide-react'
 import { about } from '../data/skills'
 import { NightSky, Orbit } from './NightSky'
 import { useMotion, toggleMotion, scrollBehavior } from '../hooks/useMotion'
+import { arrivedFromSite } from '../hooks/useSiteNavigation'
 
 const localTime = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
@@ -42,6 +43,7 @@ export default function Hero({ onToggleTerminal }) {
       gsap.to('.hero-scene', { yPercent: 18, ease: 'none', scrollTrigger })
       gsap.to('.orbit', { rotation: 24, ease: 'none', scrollTrigger })
       gsap.to('.ridge', { yPercent: -7, ease: 'none', scrollTrigger })
+      if (arrivedFromSite()) return ready()
       const boot = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' }, onComplete: ready })
       boot.fromTo('.hero-content > *', { y: 26, opacity: 0 },
         { y: 0, opacity: 1, duration: .86, stagger: .105 }, 0)
