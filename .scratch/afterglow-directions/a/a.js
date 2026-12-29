@@ -115,7 +115,7 @@ function frame(now, snap) {
     const s1 = span(t, .25, .9), s2 = span(t, .8, 1.5), s3 = span(t, 1.3, 2.4), off = 1 - end
     const only = go * (step === 0 ? 1 : step === 1 ? 1 : .3)
     fig.set({ lamp: [L[0] * fig.canvas.width / W, L[1] * fig.canvas.height / H], look, time: t, at: [cx, base].map(v => v * fig.canvas.width / W), tall: tall * fig.canvas.width / W, high: lerp(.46, .4, go),
-      key: s3 * off * lerp(1.12, 1 - .12 * only, go), lft: s1 * off * clamp(.55 - side * .62, lerp(.3, .07, go), 1.25), rgt: s2 * off * clamp(.5 + side * .62, lerp(.34, .07, go), 1.25), wall: s3 * off })
+      key: s3 * off * (1 - .34 * (1 - go) * Math.exp(-(((L[0] - cx + tall * .1) / (tall * .32)) ** 2) - (((L[1] - base) / tall - .62) / .4) ** 2)) * lerp(1.12, 1 - .12 * only, go), lft: s1 * off * clamp(.55 - side * .62, lerp(.3, .07, go), 1.25), rgt: s2 * off * clamp(.5 + side * .62, lerp(.34, .07, go), 1.25), wall: s3 * off })
     fig.size(+(qs.get('s') || Math.min(devicePixelRatio, 1.5))); fig.draw()
     const h = $('.hero'); h.style.opacity = (1 - span(p, .1, .55)) * span(t, 1.2, 2.2); h.style.transform = `translateY(${-p * 90}px)`
     $('.roles').style.opacity = span(p, .85, 1.2) * (1 - span(p, 2.95, 3.2))
