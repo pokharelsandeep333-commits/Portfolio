@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandeep Pokharel</title>
+<style>
+@font-face{font-family:Fam;src:url(../fonts/familjen-grotesk-latin-wght-normal.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0}
+:root{--deep:#06231c;--ivory:#f4efdf;--soft:#b9ccbd}
+html{height:100%;overflow:hidden;background:var(--deep)}
+body{height:100%;overflow:hidden auto;background:var(--deep);color:var(--ivory);font:400 18px/1.5 Fam,sans-serif;-webkit-font-smoothing:antialiased;scrollbar-width:none}
+a{color:inherit}
+.page{height:1240svh;position:relative}.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-weight:500;letter-spacing:-.03em;text-wrap:balance}
+header{position:fixed;z-index:9;top:0;left:0;right:0;padding:26px 44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;font-size:17px}
+header nav{display:flex;gap:30px}header nav:last-child{justify-content:flex-end}
+header b{font-weight:500;font-size:21px;letter-spacing:-.02em}header a{text-decoration:none}
+.hero{position:absolute;left:0;right:0;bottom:46px;text-align:center;padding:0 44px}
+.hero h1{font-size:clamp(34px,5.1vw,84px);line-height:1}
+.hero p{margin-top:20px;color:var(--soft);font-size:19px}
+.say{position:absolute;inset:0;display:grid;place-items:center;text-align:center;visibility:hidden}
+.say h2{font-size:clamp(30px,4.7vw,76px);line-height:1.12;max-width:19.5em;padding:0 44px}
+.say span{display:inline-block;will-change:filter,opacity}
+.work{position:absolute;inset:0;display:flex;visibility:hidden;opacity:0}
+.pane{position:relative;min-width:0;cursor:pointer;overflow:hidden}
+.pane .name{position:absolute;left:50%;bottom:34px;writing-mode:vertical-rl;rotate:180deg;translate:-50% 0;white-space:nowrap;font-size:20px;font-weight:500;letter-spacing:-.01em}
+.pane .full{position:absolute;left:44px;bottom:40px;width:470px;opacity:0}
+.full h3{font-size:clamp(30px,3.5vw,56px);line-height:1}
+.full p{margin-top:16px;max-width:40ch}.full small{display:block;margin-top:8px;font-size:16px;color:var(--soft)}
+.full nav{display:flex;gap:24px;margin-top:16px}.full nav a{text-underline-offset:5px;text-decoration-thickness:1px}
+.menu{display:none}
+@media(max-width:700px){
+ header{padding:18px 22px;grid-template-columns:1fr auto}header nav a:not(.menu){display:none}.menu{display:block}header nav:first-child{display:none}
+ .hero{padding:0 22px;bottom:32px}.hero h1{font-size:37px}.hero p{font-size:17px;margin-top:14px}.say h2{padding:0 22px;font-size:33px}
+ .work{flex-direction:column;top:58px}.pane .name{writing-mode:horizontal-tb;rotate:none;translate:0 50%;left:22px;bottom:50%;font-size:17px}.pane .full{left:22px;right:22px;width:auto;bottom:22px}.full p{font-size:16px;margin-top:8px}.full small{display:none}.full nav{margin-top:8px}
+}
+</style></head><body>
+<header><nav><a href="#">Projects</a><a href="#">Homelab</a></nav><b>Sandeep Pokharel</b><nav><a href="#">Experience</a><a href="#">Contact</a><a class="menu" href="#">Menu</a></nav></header>
+<section class="page"><div class="pin"><canvas id="c"></canvas>
+<div class="hero"><h1>I like building things that work,<br>and figuring out why things break.</h1><p>IT Support Desk Technician and Cyber Operations student at Dakota State University</p></div>
+<div class="say"><h2></h2></div><div class="work"></div>
+</div></section><script type="module" src="c.js"></script></body></html>

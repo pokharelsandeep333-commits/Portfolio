@@ -1,0 +1,20 @@
+<body style="margin:0;background:#333"><canvas id=c style="width:512px;height:512px;display:block"></canvas>
+<script type=module>
+import {stage} from './gl.js'; import objs from './objects.glsl.js'
+const s=stage(c,`uniform vec2 res;uniform float id,yaw,pitch,mode;`+objs+`
+float map(vec3 p){return thing(p,int(id));}
+vec3 nor(vec3 p){vec2 e=vec2(.0012,-.0012);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+void main(){vec4 acc=vec4(0.);
+ for(int k=0;k<4;k++){vec2 j=(vec2(k%2,k/2)+.5)/2.-.5;vec2 q=(gl_FragCoord.xy+j-.5*res)/res.y*2.7;
+ vec3 ro=vec3(0.,0.,6.),rd=normalize(vec3(q*.86,-5.));ro.xy+=q*.14;
+ mat2 A=rot(pitch),B=rot(yaw);ro.yz*=A;rd.yz*=A;ro.xz*=B;rd.xz*=B;
+ float t=3.;bool hit=false;for(int i=0;i<140;i++){float d=map(ro+rd*t);if(d<.0008){hit=true;break;}t+=d*.8;if(t>9.)break;}
+ if(hit){vec3 p=ro+rd*t,n=nor(p);vec3 nv=n;nv.xz=nv.xz*transpose(B);nv.yz=nv.yz*transpose(A);
+  if(mode>.5){acc+=vec4(vec3((8.-t)/3.8),1.);continue;}
+  float ao=0.;for(int i=1;i<5;i++){float h=.05*float(i);ao+=(h-map(p+n*h))/float(i);}ao=clamp(1.-ao*2.4,0.,1.);
+  acc+=vec4(nv*.5+.5,1.)*vec4(1.,1.,1.,1.)*vec4(1.,1.,1.,1.); acc.z+=ao-(nv.z*.5+.5);}}
+ acc/=4.;o=vec4(acc.a>0.?acc.rgb/acc.a:vec3(.5,.5,0.),1.); if(mode>.5) o=vec4(acc.a>0.?acc.r/acc.a:0.,acc.a,0.,1.);}`,{alpha:true})
+s.size(1)
+window.shoot=(id,yaw,pitch,mode)=>{s.set({id,yaw,pitch,mode});s.draw();return c.toDataURL('image/png')}
+window.ready=1
+</script>

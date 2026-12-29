@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandeep Pokharel</title>
+<style>
+@font-face{font-family:Source;src:url(../fonts/source-serif-4-latin-standard-normal.woff2);font-weight:200 900}
+@font-face{font-family:Source;font-style:italic;src:url(../fonts/source-serif-4-latin-standard-italic.woff2);font-weight:200 900}
+*{box-sizing:border-box;margin:0}
+:root{--paper:#eff1f0;--ink:#16216f;--mid:#4d5690}
+html{height:100%;overflow:hidden;background:var(--paper)}
+body{height:100%;overflow:hidden auto;background:var(--paper);color:var(--ink);font:400 18px/1.55 Source,serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;scrollbar-width:none}
+a{color:inherit}
+.page{height:1330svh;position:relative}
+.pin{position:sticky;top:0;height:100svh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-weight:350;letter-spacing:-.022em;text-wrap:balance}
+header{position:fixed;z-index:9;top:0;left:0;right:0;padding:26px 48px;display:flex;align-items:baseline;justify-content:flex-end;gap:32px;font-size:17px}
+header b{font-weight:500;font-size:20px;letter-spacing:-.01em;margin-right:auto}
+header a{text-decoration:none}header a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.hero{position:absolute;left:54vw;right:48px;top:50%;translate:0 -50%}
+.hero h1{font-size:clamp(36px,4.9vw,80px);line-height:1.03}
+.hero p{margin-top:28px;max-width:34ch;font-size:20px;color:var(--mid)}
+.land{position:absolute;left:0;right:0;top:13.5vh;text-align:center;opacity:0}
+.land h2{font-size:clamp(32px,4.4vw,72px);line-height:1.06}
+.land p{max-width:52ch;margin:20px auto 0;color:var(--mid);font-size:20px}
+.work{position:absolute;left:48px;width:50vw;top:50%;translate:0 -47%;opacity:0;visibility:hidden}
+.work h2{font-size:22px;font-weight:450;letter-spacing:-.005em;margin-bottom:12px}
+.work ul{list-style:none;padding:0}
+.work li{cursor:pointer;padding:6px 0}
+.work h3{font-size:clamp(24px,2.65vw,42px);line-height:1.16;color:#8e94bb}
+.work li>div{overflow:hidden;height:0}
+.work li p{padding:8px 0 0;max-width:47ch;color:var(--ink)}
+.work li small{display:block;font-size:16px;color:var(--mid);padding:4px 0 6px}
+.work li nav{display:flex;gap:22px;padding:2px 0 10px;font-size:17px}.work nav a{text-underline-offset:5px;text-decoration-thickness:1px}
+@media(min-width:701px){header .menu{display:none}}
+@media(max-width:700px){
+ header{padding:18px 22px}header a:not(.menu){display:none}
+ .hero{left:22px;right:22px;top:auto;bottom:34px;translate:none}.hero h1{font-size:37px}.hero p{font-size:17px;margin-top:14px}
+ .land{padding:0 22px}.land p{font-size:17px}
+ .work{left:22px;right:22px;width:auto;top:auto;bottom:22px;translate:none}.work h3{font-size:23px}.work li{padding:3px 0}.work li p{font-size:16px}.work small{display:none!important}
+}
+</style></head><body>
+<header><b>Sandeep Pokharel</b><a href="#">Projects</a><a href="#">Homelab</a><a href="#">Experience</a><a href="#">Contact</a><a class="menu" href="#">Menu</a></header>
+<section class="page"><div class="pin"><canvas id="c"></canvas>
+<div class="hero"><h1>I like building things that work, and figuring out why things break.</h1><p>IT Support Desk Technician and Cyber Operations student at Dakota State University.</p></div>
+<div class="land"><h2>From Kathmandu, Nepal<br>to Madison, South Dakota.</h2><p>I study Cyber Operations, support the campus help desk, and run the live broadcasts for DSU athletics and esports.</p></div>
+<div class="work"><h2>Projects</h2><ul></ul></div>
+</div></section>
+<script type="module" src="b.js"></script></body></html>
