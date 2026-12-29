@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { useChatDrawer } from './hooks/useChatDrawer'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { isAfterglow } from './design'
+import { findPage } from './data/pages'
+import { useSiteNavigation } from './hooks/useSiteNavigation'
 import ClassicNavbar from './components/ClassicNavbar'
 import ClassicHero from './components/ClassicHero'
 import AfterglowNavbar from './components/Navbar'
@@ -13,12 +15,16 @@ import Projects from './components/Projects'
 import Certifications from './components/Certifications'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import CaseStudy from './components/CaseStudy'
 import ResumeView from './components/ResumeView'
 import Terminal from './components/Terminal'
 
-const HomelabMap = lazy(() => import('./components/HomelabMap'))
+const loadHomelabMap = () => import('./components/HomelabMap')
+const HomelabMap = lazy(loadHomelabMap)
 
+// The home page and three project pages: the address picks one.
 export default function App() {
+  const project = findPage(useSiteNavigation())
   const afterglow = isAfterglow()
   const Navbar = afterglow ? AfterglowNavbar : ClassicNavbar
   const Hero = afterglow ? AfterglowHero : ClassicHero
@@ -26,6 +32,9 @@ export default function App() {
   const [isTerminalOpen, setIsTerminalOpen] = useState(false)
 
   const chatTakesScreen = useChatDrawer(isTerminalOpen)
+
+  // Have the map ready before a visitor goes from a project page to the home page.
+  useEffect(() => { if (project) loadHomelabMap() }, [project])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -66,10 +75,16 @@ export default function App() {
   }, [])
 
   // Keep the animated page mounted when chat opens or closes.
-  const page = useMemo(() => (
+  const page = useMemo(() => project ? (
+    <>
+      <Navbar key="page" project={project} onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
+      <CaseStudy key={project.path} page={project} afterglow={afterglow} />
+      <Footer afterglow={afterglow} />
+    </>
+  ) : (
     <>
       {/* Site navigation */}
-      <Navbar onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
+      <Navbar key="home" onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
 
       {/* Page sections */}
       <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
@@ -84,7 +99,7 @@ export default function App() {
       <Contact afterglow={afterglow} />
       <Footer afterglow={afterglow} />
     </>
-  ), [afterglow, Hero, Navbar, openResume, toggleTerminal])
+  ), [afterglow, project, Hero, Navbar, openResume, toggleTerminal])
 
   return (
     <div className="min-h-screen text-white font-body overflow-x-clip">

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { certifications } from '../data/skills'
 import { useMediaQuery, MOBILE_QUERY } from '../hooks/useMediaQuery'
+import { pageLinks } from '../data/pages'
+import { siteHref } from '../design'
 
 const NAV_LINKS = [
   { label: 'About',          id: 'about'          },
@@ -25,7 +27,18 @@ const SparkIcon = ({ size = 12 }) => (
   </svg>
 )
 
-export default function Navbar({ onOpenResume, onToggleTerminal }) {
+const linkClass = active => `font-outfit text-sm font-medium transition-colors relative group shrink-0 ${
+  active ? 'text-dsuGold' : 'text-white/70 hover:text-white'
+}`
+
+// Gold underline indicator
+const Underline = ({ active }) => (
+  <span className={`absolute -bottom-1 left-0 h-0.5 bg-dsuGold rounded transition-all duration-300 ${
+    active ? 'w-full' : 'w-0 group-hover:w-full'
+  }`} />
+)
+
+export default function Navbar({ project, onOpenResume, onToggleTerminal }) {
   const navRef = useRef(null)
   const linkRefs = useRef({})
   const [activeSection, setActiveSection] = useState('')
@@ -77,7 +90,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
     if (!isMobile) return
 
     const nav = navRef.current
-    const link = linkRefs.current[activeSection]
+    const link = linkRefs.current[project ? project.path : activeSection]
     if (!nav || !link) return
 
     const overflow = nav.scrollWidth - nav.clientWidth
@@ -88,7 +101,7 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
       left: Math.max(0, Math.min(target, overflow)),
       behavior: 'smooth',
     })
-  }, [activeSection, isMobile])
+  }, [activeSection, isMobile, project])
 
   const scrollTo = useCallback(
     (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }),
@@ -96,35 +109,47 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
   )
 
   return (
-    <nav ref={navRef} className="navbar-pill" aria-label="Main navigation">
-      {/* Logo mark — doubles as scroll-to-top */}
-      <button
+    <nav ref={navRef} className={`navbar-pill ${project ? 'visible' : ''}`} aria-label="Main navigation">
+      {/* Logo mark: scroll-to-top at home, the way home from a project page */}
+      {project ? (
+        <a
+          href={siteHref('/')}
+          className="font-outfit font-bold text-white text-sm tracking-wider mr-2 hover:text-dsuGold transition-colors shrink-0"
+          aria-label="Sandeep Pokharel, home"
+        >
+          SP<span className="text-dsuGold">.</span>
+        </a>
+      ) : <button
         onClick={() => document.body.scrollTo({ top: 0, behavior: 'smooth' })}
         className="font-outfit font-bold text-white text-sm tracking-wider mr-2 hover:text-dsuGold transition-colors shrink-0"
         aria-label="Scroll to top"
       >
         SP<span className="text-dsuGold">.</span>
-      </button>
+      </button>}
 
       <div className="w-px h-4 bg-white/10 shrink-0" />
 
-      {NAV_LINKS.map(({ label, id }) => (
+      {project ? pageLinks.map(({ label, href }) => (
+        <a
+          key={href}
+          ref={(el) => { linkRefs.current[href] = el }}
+          href={siteHref(href)}
+          aria-current={href === project.path ? 'page' : undefined}
+          className={`nav-page-link ${linkClass(href === project.path)}`}
+        >
+          {label}
+          <Underline active={href === project.path} />
+        </a>
+      )) : NAV_LINKS.map(({ label, id }) => (
         <button
           key={id}
           ref={(el) => { linkRefs.current[id] = el }}
           onClick={() => scrollTo(id)}
           aria-current={activeSection === id ? 'true' : undefined}
-          className={`font-outfit text-sm font-medium transition-colors relative group shrink-0 ${
-            activeSection === id ? 'text-dsuGold' : 'text-white/70 hover:text-white'
-          }`}
+          className={linkClass(activeSection === id)}
         >
           {label}
-          {/* Gold underline indicator */}
-          <span
-            className={`absolute -bottom-1 left-0 h-0.5 bg-dsuGold rounded transition-all duration-300 ${
-              activeSection === id ? 'w-full' : 'w-0 group-hover:w-full'
-            }`}
-          />
+          <Underline active={activeSection === id} />
         </button>
       ))}
 
@@ -155,8 +180,8 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
 
       {/* Hire Me CTA */}
       <a
-        href="#contact"
-        onClick={(e) => { e.preventDefault(); scrollTo('contact') }}
+        href={project ? siteHref('/#contact') : '#contact'}
+        onClick={project ? undefined : (e) => { e.preventDefault(); scrollTo('contact') }}
         className="text-xs font-outfit font-bold text-dsuBlue bg-dsuGold px-4 py-1.5 rounded-full hover:bg-yellow-300 transition-colors shrink-0"
       >
         Hire Me

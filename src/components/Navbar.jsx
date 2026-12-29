@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react'
 import { certifications } from '../data/skills'
 import { scrollBehavior } from '../hooks/useMotion'
+import { pageLinks } from '../data/pages'
+import { siteHref } from '../design'
 
 const sections = ['About', 'Homelab', 'Projects', 'Experience', 'Skills', ...(certifications.length ? ['Certifications'] : []), 'Contact']
 
-export default function Navbar({ onOpenResume, onToggleTerminal }) {
+export default function Navbar({ project, onOpenResume, onToggleTerminal }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
   const [scrolled, setScrolled] = useState(false)
@@ -41,22 +43,24 @@ export default function Navbar({ onOpenResume, onToggleTerminal }) {
   }, [open])
 
   return (
-    <header className={`topbar ${scrolled || open ? 'solid' : ''}`} onBlur={event => {
+    <header className={`topbar ${project || scrolled || open ? 'solid' : ''}`} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
     }}>
       <div className="top-inner">
-        <a className="monogram" aria-label="Sandeep Pokharel, home" href="#hero"
-          onClick={event => { event.preventDefault(); go('hero') }}><img src="/monogram-afterglow.svg" width="54" height="36" alt="" /></a>
+        <a className="monogram" aria-label="Sandeep Pokharel, home" href={project ? siteHref('/') : '#hero'}
+          onClick={project ? undefined : event => { event.preventDefault(); go('hero') }}><img src="/monogram-afterglow.svg" width="54" height="36" alt="" /></a>
         <nav aria-label="Main navigation">
           <div className={open ? 'expanded' : ''} id="section-links" ref={links}>
-            {sections.map(name => (
+            {project ? pageLinks.map(({ label, href }) => (
+              <a key={href} href={siteHref(href)} onClick={() => setOpen(false)} aria-current={href === project.path ? 'page' : undefined}>{label}</a>
+            )) : sections.map(name => (
               <a key={name} href={'#' + name.toLowerCase()} aria-current={active === name ? 'location' : undefined}
                 onClick={event => { event.preventDefault(); go(name.toLowerCase()) }}>{name}</a>
             ))}
           </div>
         </nav>
         <div className="top-actions">
-          {scrolled && <button aria-label="Toggle AI chat" onClick={onToggleTerminal}><MessageCircle size={20} /></button>}
+          {(project || scrolled) && <button aria-label="Toggle AI chat" onClick={onToggleTerminal}><MessageCircle size={20} /></button>}
           <button id="nav-resume-link" aria-label="View resume" onClick={() => { setOpen(false); onOpenResume() }}>
             Résumé <ArrowUpRight size={17} />
           </button>

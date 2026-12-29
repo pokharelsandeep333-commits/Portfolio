@@ -2,6 +2,7 @@ import { useMotion, scrollBehavior } from '../hooks/useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { projects } from '../data/projects'
+import { siteHref } from '../design'
 
 const GitHubIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -121,7 +122,7 @@ export default function Projects({ afterglow }) {
               <header>
                 <div className={afterglow ? 'project-focus' : 'flex flex-wrap items-start justify-between gap-4 mb-5'}>
                   {afterglow && <div className="project-art" aria-hidden="true" style={{
-                    backgroundPosition: (i % 2) * 100 + '% ' + Math.floor(i / 2) * 100 / 3 + '%',
+                    backgroundPosition: (p.art % 2) * 100 + '% ' + Math.floor(p.art / 2) * 100 / 3 + '%',
                   }} />}
                   <div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mb-1">
@@ -133,6 +134,15 @@ export default function Projects({ afterglow }) {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 flex-shrink-0">
+                    {p.page && (
+                      <a
+                        href={siteHref(p.page)}
+                        className="flex items-center gap-1.5 text-dsuGold hover:text-white transition-colors text-sm font-inter font-medium"
+                        aria-label={`${p.title}: full write-up`}
+                      >
+                        Full write-up
+                      </a>
+                    )}
                     {p.github && p.github !== '#' && (
                       <a
                         href={p.github}

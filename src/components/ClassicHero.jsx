@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import MagneticButton from './MagneticButton'
 import HeroPortrait from './HeroPortrait'
+import { arrivedFromSite } from '../hooks/useSiteNavigation'
 
 export default function Hero({ onToggleTerminal }) {
   const sectionRef = useRef(null)
@@ -53,6 +54,11 @@ export default function Hero({ onToggleTerminal }) {
         .to(veilRef.current, { autoAlpha: 0, duration: 0.55 }, 0.7)
         .to(copy, { y: 0, opacity: 1, duration: 1, stagger: 0.12, ease: 'power3.out' }, 0.9)
         .to(scrollIndRef.current, { opacity: 1, duration: 0.7 }, 1.5)
+
+      if (arrivedFromSite()) {
+        boot.progress(1)
+        return
+      }
 
       // Font swaps and the other sections' ScrollTriggers can force a full
       // page layout. Finish that work before the gold line starts moving.
@@ -120,7 +126,7 @@ export default function Hero({ onToggleTerminal }) {
         </h1>
 
         <p className="hero-tagline font-inter text-white/65 mt-4 mb-8 sm:mt-5 sm:mb-10 max-w-xl leading-relaxed">
-          IT Support Technician at DSU. After work I build apps on my own servers and run a home SOC that watches them.
+          IT Support Desk Technician at DSU. After work I build apps on my own servers and run a home SOC that watches them.
         </p>
 
         <div className="hero-ctas flex flex-wrap gap-3 sm:gap-4 mt-2 justify-start">

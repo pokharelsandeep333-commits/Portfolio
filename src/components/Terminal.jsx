@@ -8,7 +8,7 @@ import { CHAT_MODELS, DEFAULT_CHAT_MODEL } from '../data/chatModels.js';
 // tappable question gives visitors an obvious first move. Each one is
 // answerable from the portfolio data the assistant is grounded in.
 const STARTER_QUESTIONS = [
-  'What have you built with AWS?',
+  'How does your home SOC work?',
   'Tell me about ShiftSentry',
   'What do you do at DSU?',
   'Are you open to internships?',

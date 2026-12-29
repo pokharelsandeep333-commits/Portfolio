@@ -462,7 +462,8 @@ footer { background: #030c18; }
 
   /* ~40px of tappable height for the text links. The negative margin cancels
      the padding in layout, so the pill is no taller than it was. */
-  .navbar-pill > button {
+  .navbar-pill > button,
+  .navbar-pill > .nav-page-link {
     padding-top: 0.6rem;
     padding-bottom: 0.6rem;
     margin-top: -0.6rem;

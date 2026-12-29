@@ -12,7 +12,7 @@ describe('Projects', () => {
         expect(within(card).getByText((_, el) => el.matches('p, li') && el.textContent === text)).toBeVisible()
       }
       expect([...card.querySelectorAll('a[aria-label]')].map((a) => a.getAttribute('href')))
-        .toEqual([project.github, project.demo].filter(Boolean))
+        .toEqual([project.page, project.github, project.demo].filter(Boolean))
     }
   })
 
@@ -23,7 +23,7 @@ describe('Projects', () => {
     expect(link.closest('li')).toHaveTextContent('Anyone can use it for free: open dns.sandeeppokharel.com.np, pick your device')
   })
 
-  it('links SandeepCloud to its own address, not the portfolio', () => {
-    expect(projects.find((p) => p.title === 'SandeepCloud').demo).toBe('https://drive.sandeeppokharel.com.np/')
+  it('links Nextcloud to its own address, not the portfolio', () => {
+    expect(projects.find((p) => p.title === 'Nextcloud').demo).toBe('https://drive.sandeeppokharel.com.np/')
   })
 })

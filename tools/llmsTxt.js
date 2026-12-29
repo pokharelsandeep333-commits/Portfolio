@@ -3,6 +3,7 @@
 // Visitor-facing text: no em or en dashes, same content rules as src/data.
 import { about, experience, education, skills } from '../src/data/skills.js'
 import { projects } from '../src/data/projects.js'
+import { pages } from '../src/data/pages.js'
 
 export function buildLlmsTxt() {
   const projectLines = projects.map(project => {
@@ -19,13 +20,17 @@ export function buildLlmsTxt() {
   return [
     `# ${about.name}`,
     '',
-    `> ${about.title} at DSU Information Technology Services and Cyber Operations student at Dakota State University in Madison, South Dakota. Builds and runs personal infrastructure, security and AI projects.`,
+    `> ${about.title} at DSU Information Technology Services and Cyber Operations student at Dakota State University in Madison, South Dakota. Runs a self-hosted cloud, a Wazuh home SOC, and a public encrypted DNS server, and builds web and AI apps.`,
     '',
     about.bio.join('\n\n'),
     '',
     '## Projects',
     '',
     ...projectLines,
+    '',
+    '## Project write-ups',
+    '',
+    ...pages.map(page => `- [${page.nav}](https://sandeeppokharel.com.np${page.path}): ${page.description}`),
     '',
     '## Experience',
     '',
