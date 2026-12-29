@@ -3,7 +3,7 @@ import { ArrowUp, MoonStar, Sun } from 'lucide-react'
 import { scrollBehavior } from '../hooks/useMotion'
 import { about } from '../data/skills'
 
-export default function Footer({ afterglow }) {
+export default function Footer() {
   return (
     <footer
       className="relative py-10 px-5 sm:px-6 border-t border-white/5"
@@ -64,10 +64,10 @@ export default function Footer({ afterglow }) {
         </button>
       </div>
       <nav className="design-switch" aria-label="Portfolio design">
-        <a href={designHref(false)} aria-current={!afterglow ? 'page' : undefined}>
+        <a href={designHref(false)} aria-current="page">
           <Sun size={16} aria-hidden="true" /> Classic
         </a>
-        <a href={designHref(true)} aria-current={afterglow ? 'page' : undefined}>
+        <a href={designHref(true)}>
           <MoonStar size={16} aria-hidden="true" /> Afterglow
         </a>
       </nav>

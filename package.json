@@ -12,8 +12,10 @@
     "dev:api": "node --env-file-if-exists=.env.chat server/index.js"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
     "@fontsource-variable/inter": "^6.0.0",
     "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.0",
     "lucide-react": "^1.96.0",

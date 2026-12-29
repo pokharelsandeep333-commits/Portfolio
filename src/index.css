@@ -551,13 +551,11 @@ body.chat-open {
 @media (min-width: 1024px) {
   body { --drawer-width: clamp(344px, 32vw, 448px); }
   body.chat-open .page-shell { width: calc(100% - var(--drawer-width)); }
-  body.chat-open .topbar { width: calc(100% - var(--drawer-width)); }
 }
 @media (max-width: 1023px) {
   body.chat-open { overflow: hidden; }
   .page-shell { transition: transform calc(var(--slide-ms) * 1ms) var(--slide-ease); }
   body.chat-open .page-shell { transform: translateX(calc(-1 * var(--drawer-width))); }
-  body.chat-open .topbar { visibility: hidden; }
 }
 .chat-drawer {
   height: 100vh;

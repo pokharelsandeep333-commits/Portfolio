@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import Hero from './Hero'
+import Hero from './ClassicHero'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
@@ -78,27 +78,6 @@ describe('Hero media', () => {
     const { container } = render(<Hero onToggleTerminal={vi.fn()} />)
 
     expect(container.querySelector('video')).toBeInTheDocument()
-  })
-
-  it('keeps manual pause independent of the system setting', () => {
-    mockMediaQueries({ reduceMotion: true })
-    const { getByRole, container } = render(<Hero />)
-    const video = container.querySelector('video')
-    fireEvent.click(getByRole('button', { name: 'Pause site animations' }))
-    expect(video).not.toHaveAttribute('autoplay')
-    expect(localStorage.getItem('portfolio-motion')).toBe('paused')
-    fireEvent.click(getByRole('button', { name: 'Play site animations' }))
-    expect(video).toHaveAttribute('autoplay')
-    expect(localStorage.getItem('portfolio-motion')).toBe('playing')
-  })
-
-  it('stops the sky effects when the phone portrait is off screen', () => {
-    mockMediaQueries({ mobile: true, reduceMotion: true })
-    const { container } = render(<Hero />)
-    act(() => observerCallback([{ isIntersecting: false }]))
-    expect(container.querySelector('#hero')).toHaveClass('offstage')
-    act(() => observerCallback([{ isIntersecting: true }]))
-    expect(container.querySelector('#hero')).not.toHaveClass('offstage')
   })
 
   it('does not mark playback failed when pausing interrupts a play request', async () => {

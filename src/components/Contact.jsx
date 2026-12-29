@@ -1,5 +1,6 @@
+import { useContactForm } from '../hooks/useContactForm'
 import { useMotion } from '../hooks/useMotion'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { about } from '../data/skills'
 import MagneticButton from './MagneticButton'
@@ -42,15 +43,13 @@ const LINKS = [
   },
 ]
 
-export default function Contact({ afterglow }) {
-  const linkStyle = afterglow ? 'contact-link' : 'glass-card px-5 py-4'
+export default function Contact() {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const leftRef    = useRef(null)
   const rightRef   = useRef(null)
 
-  const [form, setForm]     = useState({ name: '', email: '', message: '' })
-  const [status, setStatus] = useState('idle')
+  const { form, setForm, status, setStatus, handleSubmit } = useContactForm()
   const motion = useMotion()
   useLayoutEffect(() => {
     if (!motion) return
@@ -86,29 +85,6 @@ export default function Contact({ afterglow }) {
     return () => ctx.revert()
   }, [motion])
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (!form.name || !form.email || !form.message) return
-    if (!import.meta.env.VITE_FORMSPREE_URL) {
-      const subject = encodeURIComponent('Portfolio inquiry from ' + form.name)
-      const body = encodeURIComponent(form.message + '\n\n' + form.email)
-      window.location.href = `mailto:${about.contact.email}?subject=${subject}&body=${body}`
-      return
-    }
-    setStatus('sending')
-    try {
-      const res = await fetch(import.meta.env.VITE_FORMSPREE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(form),
-      })
-      setStatus(res.ok ? 'sent' : 'error')
-      if (res.ok) setForm({ name: '', email: '', message: '' })
-    } catch {
-      setStatus('error')
-    }
-  }
-
   return (
     <section
       id="contact"
@@ -117,7 +93,7 @@ export default function Contact({ afterglow }) {
     >
       <div className="section-divider mb-10 sm:mb-16" />
 
-      <div className={afterglow ? 'contact-layout mx-auto' : 'max-w-6xl mx-auto'}>
+      <div className="max-w-6xl mx-auto">
         <div ref={headingRef} className="mb-10 sm:mb-14">
           <p className="section-label">Contact</p>
           <h2 className="section-heading">Let’s <span>connect</span></h2>
@@ -128,7 +104,7 @@ export default function Contact({ afterglow }) {
           </p>
         </div>
 
-        <div className={afterglow ? 'contents' : 'grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14'}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
           {/* Social / location links */}
           <div ref={leftRef} className="space-y-3">
             {LINKS.map((l) => {
@@ -156,12 +132,12 @@ export default function Contact({ afterglow }) {
                   href={l.href}
                   target={l.href.startsWith('http') ? '_blank' : undefined}
                   rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                  className={`${linkStyle} block hover:border-accent/30 transition-colors`}
+                  className="glass-card px-5 py-4 block hover:border-accent/30 transition-colors"
                 >
                   {inner}
                 </a>
               ) : (
-                <div key={l.id} id={l.id} className={linkStyle}>
+                <div key={l.id} id={l.id} className="glass-card px-5 py-4">
                   {inner}
                 </div>
               )
@@ -185,7 +161,7 @@ export default function Contact({ afterglow }) {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className={afterglow ? 'message-form space-y-5' : 'glass-card p-6 sm:p-8 space-y-5'}>
+              <form onSubmit={handleSubmit} className="glass-card p-6 sm:p-8 space-y-5">
                 <div>
                   <label htmlFor="contact-name" className="block text-white/50 text-xs font-body font-medium uppercase tracking-widest mb-2">
                     Your Name

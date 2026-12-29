@@ -4,8 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { isAfterglow } from './design'
 import ClassicNavbar from './components/ClassicNavbar'
 import ClassicHero from './components/ClassicHero'
-import AfterglowNavbar from './components/Navbar'
-import AfterglowHero from './components/Hero'
 import Skills from './components/Skills'
 import About from './components/About'
 import Experience from './components/Experience'
@@ -17,11 +15,10 @@ import ResumeView from './components/ResumeView'
 import Terminal from './components/Terminal'
 
 const HomelabMap = lazy(() => import('./components/HomelabMap'))
+const AfterglowPage = lazy(() => import('./afterglow/AfterglowPage'))
 
 export default function App() {
   const afterglow = isAfterglow()
-  const Navbar = afterglow ? AfterglowNavbar : ClassicNavbar
-  const Hero = afterglow ? AfterglowHero : ClassicHero
   const [isResumeOpen, setIsResumeOpen] = useState(false)
   const [isTerminalOpen, setIsTerminalOpen] = useState(false)
 
@@ -66,25 +63,29 @@ export default function App() {
   }, [])
 
   // Keep the animated page mounted when chat opens or closes.
-  const page = useMemo(() => (
+  const page = useMemo(() => afterglow ? (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <AfterglowPage onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
+    </Suspense>
+  ) : (
     <>
       {/* Site navigation */}
-      <Navbar onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
+      <ClassicNavbar onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
 
       {/* Page sections */}
-      <Hero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
-      <About afterglow={afterglow} />
-      {!afterglow && <><Experience /><Skills /></>}
+      <ClassicHero onOpenResume={openResume} onToggleTerminal={toggleTerminal} />
+      <About />
+      <Experience />
+      <Skills />
       <Suspense fallback={<section id="homelab" aria-label="Loading homelab map" style={{ minHeight: 1100 }} />}>
-        <HomelabMap afterglow={afterglow} />
+        <HomelabMap />
       </Suspense>
-      <Projects afterglow={afterglow} />
-      {afterglow && <><Experience afterglow /><Skills afterglow /></>}
+      <Projects />
       <Certifications />
-      <Contact afterglow={afterglow} />
-      <Footer afterglow={afterglow} />
+      <Contact />
+      <Footer />
     </>
-  ), [afterglow, Hero, Navbar, openResume, toggleTerminal])
+  ), [afterglow, openResume, toggleTerminal])
 
   return (
     <div className="min-h-screen text-white font-body overflow-x-clip">

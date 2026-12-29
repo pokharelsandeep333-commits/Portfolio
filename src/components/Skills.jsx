@@ -1,12 +1,9 @@
 import { useMotion } from '../hooks/useMotion'
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { ShieldCheck, Code2, Cloud, PanelsTopLeft, BrainCircuit, MonitorCog, Wrench } from 'lucide-react'
 import { skills } from '../data/skills'
 
-const icons = [ShieldCheck, Code2, Cloud, PanelsTopLeft, BrainCircuit, MonitorCog, Wrench]
-
-export default function Skills({ afterglow }) {
+export default function Skills() {
   const sectionRef = useRef(null)
   const headingRef = useRef(null)
   const gridRef    = useRef(null)
@@ -59,32 +56,15 @@ export default function Skills({ afterglow }) {
           </h2>
         </div>
 
-        {afterglow && <p className="skill-key"><i /> Core proficiency</p>}
-        <div ref={gridRef} className={afterglow ? undefined : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'}>
-          {skills.map((group, i) => {
-            if (!afterglow) return <ClassicSkillGroup key={group.category} group={group} />
-            const Icon = icons[i]
-            return (
-              <div key={group.category} className="proficiencies">
-                <h3><Icon aria-hidden="true" strokeWidth={1.6} /> {group.category}</h3>
-                <ul>
-                  {group.items.map(item => (
-                    <li key={item} className={group.highlight.includes(item) ? 'core' : ''}>
-                      {group.highlight.includes(item) && <><i /><span className="sr-only">Core proficiency </span></>}
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )
-          })}
+        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {skills.map(group => <SkillGroup key={group.category} group={group} />)}
         </div>
       </div>
     </section>
   )
 }
 
-function ClassicSkillGroup({ group }) {
+function SkillGroup({ group }) {
   return (
     <div
       className={`glass-card p-6 sm:p-8 ${group.wide ? 'sm:col-span-2 lg:col-span-3' : ''}`}
