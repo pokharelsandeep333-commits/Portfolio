@@ -1,0 +1,1 @@
+import {browser} from './snap.mjs'; const [,,url,out,w,h,dpr='1']=process.argv; const b=await browser(),p=await b.newPage({viewport:{width:+w,height:+h},deviceScaleFactor:+dpr}); await p.goto('http://localhost:4502/.scratch/afterglow-portfolio/'+url);await p.waitForTimeout(500);await p.screenshot({path:out});await b.close()

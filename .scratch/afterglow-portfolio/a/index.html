@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sandeep Pokharel</title>
+<script type="importmap">{"imports":{"three":"../shared/lib/three.module.js"}}</script>
+<style>
+@font-face{font-family:Onest;src:url(../shared/fonts/onest-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f3f6fc;--ink:#0c1730;--mid:#4d5b78;--blue:#2459ea;--tint:#dfe8fb}
+html{height:100%;overflow:hidden;background:var(--bg)}
+body{height:100%;overflow:hidden auto;background:var(--bg);color:var(--ink);font:400 18px/1.55 Onest,sans-serif;-webkit-font-smoothing:antialiased;scrollbar-width:none;position:relative}
+a{color:inherit}h1,h2,h3{letter-spacing:-.035em;font-weight:680;text-wrap:balance;line-height:1.04}
+header{position:sticky;z-index:20;top:0;height:0}
+header>div{display:flex;align-items:center;gap:30px;padding:20px 56px;font-size:16px;font-weight:500}
+header>div{transition:background .3s}header.on>div{background:#f3f6fceb;backdrop-filter:blur(14px)}
+header b{font-weight:680;font-size:18px;margin-right:auto;letter-spacing:-.02em}header a{text-decoration:none;color:var(--mid)}header a:hover{color:var(--ink)}
+.btn{display:inline-block;text-decoration:none;font-weight:600;border-radius:14px;padding:14px 24px;background:var(--blue);color:#fff!important;transition:background .2s,translate .2s}.btn:hover{background:#1745c4;translate:0 -2px}
+.btn.alt{background:var(--tint);color:var(--ink)!important}.btn.alt:hover{background:#cfdcf8}header .btn{padding:10px 18px;border-radius:12px}
+#gl{position:sticky;top:0;height:0;z-index:5;pointer-events:none}#gl canvas{width:100vw;height:100vh;height:100svh;display:block}
+.hero{height:100svh;min-height:640px;position:relative;padding:0 56px;display:grid;grid-template-columns:1.12fr .88fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,5.5vw,88px)}.hero h1 span{color:var(--blue)}
+.hero p{font-size:20px;color:var(--mid);max-width:33em;margin:26px 0 32px}
+.acts{display:flex;gap:14px;flex-wrap:wrap}
+.me{position:relative;align-self:end;height:min(86svh,820px);perspective:1100px}
+.me .card{position:absolute;inset:16% 0 6svh;border-radius:44px;background:linear-gradient(200deg,#7ea6ff,#2459ea 62%,#173fb4);overflow:hidden}
+.me .cut{position:absolute;left:0;right:0;top:0;bottom:6svh;border-radius:0 0 44px 44px;overflow:hidden}
+.me img{position:absolute;bottom:-5%;left:50%;height:104%;translate:-47% 0}
+.work{position:relative}
+.job{height:135svh;position:relative}
+.job .in{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:0 56px}
+.job .txt{width:min(33vw,500px)}.job:nth-child(even) .txt{margin-left:auto}
+.job h2{font-size:clamp(34px,4.1vw,64px)}.job p{font-size:20px;color:var(--mid);margin:20px 0 22px}
+.job ul{list-style:none;padding:0;margin:0 0 26px;font-weight:560}.job li{padding:9px 0 9px 32px;position:relative}
+.job li::before{content:'';position:absolute;left:0;top:14px;width:18px;height:18px;border-radius:50%;background:var(--t)}.job li::after{content:'';position:absolute;left:5px;top:19px;width:8px;height:4px;border:2px solid #fff;border-width:0 0 2px 2px;rotate:-45deg}
+.job .acts a:first-child{background:var(--t)}
+.sec{padding:120px 56px;position:relative;z-index:6}.sec>h2{font-size:clamp(34px,4.1vw,64px);margin-bottom:44px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
+.more a{display:block;text-decoration:none;padding:26px 0;border-top:1.5px solid #cbd6ec}.more h3{font-size:26px;letter-spacing:-.025em}.more p{color:var(--mid);margin-top:6px}.more a:hover h3{color:var(--blue)}
+.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:72px;align-items:start}
+.about>p{font-size:clamp(22px,2vw,30px);line-height:1.4;letter-spacing:-.015em;font-weight:480}
+.line{position:relative;padding-left:44px}.line i{position:absolute;left:10px;top:12px;bottom:60px;width:4px;translate:-2px 0;border-radius:9px;background:#d3ddf2}.line i::after{content:'';position:absolute;inset:0;border-radius:9px;background:var(--blue);transform-origin:0 0;scale:1 var(--k,0)}
+.line div{padding-bottom:36px;position:relative}.line div::before{content:'';position:absolute;left:-44px;top:7px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:5px solid var(--blue)}
+.line h3{font-size:25px;letter-spacing:-.025em;line-height:1.2}.line small{font-size:16px;color:var(--mid);display:block;margin:5px 0 7px}
+.end{margin:0 28px 28px;border-radius:44px;background:linear-gradient(200deg,#4e80f7,#2459ea 45%,#173fb4);color:#fff;padding:110px 56px;text-align:center;position:relative;z-index:6}
+.end h2{font-size:clamp(38px,5.4vw,88px)}.end p{font-size:20px;margin:22px auto 32px;max-width:32em;color:#dfe8ff}.end .acts{justify-content:center}.end .btn{background:#fff;color:#173fb4!important}.end .btn.alt{background:#ffffff26;color:#fff!important}
+.menu{display:none}
+@media(max-width:760px){header>div{padding:16px 22px}header a:not(.menu){display:none}.menu{display:block;color:var(--ink)}
+.hero{grid-template-columns:100%;padding:76px 22px 0;gap:0;align-content:space-between}.hero h1{font-size:43px}.hero p{font-size:17px;margin:14px 0 18px}.me{height:46svh;width:88%;margin:auto}.me .card{border-radius:34px 34px 0 0;bottom:0}.me .cut{bottom:0;border-radius:0}
+.job .in{padding:0 22px;align-items:flex-end;padding-bottom:36px}.job .txt{width:100%}.job p{font-size:17px;margin:10px 0}.job ul{margin-bottom:14px}.job li{padding-block:4px}.job li::before{top:9px}.job li::after{top:14px}
+.sec{padding:80px 22px}.more,.about{grid-template-columns:100%;gap:0}.about{gap:44px}.end{margin:0 12px 12px;padding:80px 22px;border-radius:32px}}
+</style></head><body>
+<header><div><b>Sandeep Pokharel</b><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a class="btn" href="#">Resume</a><a class="menu" href="#">Menu</a></div></header>
+<div id="gl"><canvas></canvas></div>
+<section class="hero"><div><h1 data-in="1">Hi, I’m Sandeep. I&nbsp;build and secure my&nbsp;own&nbsp;cloud.</h1><p data-in="3">IT Support Desk Technician and Cyber Operations student at Dakota State University, looking for internships in cloud, security and DevOps.</p><div class="acts" data-in="5"><a class="btn" href="#work">See my work</a><a class="btn alt" href="#contact">Get in touch</a></div></div>
+<div class="me"><div class="card"></div><div class="cut"><img src="../shared/shots/me.webp" alt="Illustrated portrait of Sandeep"></div></div></section>
+<section class="work" id="work"></section>
+<section class="sec"><h2 data-in>More things I’ve built</h2><div class="more"></div></section>
+<section class="sec" id="about"><h2 data-in>From Kathmandu to Madison</h2><div class="about"><p data-in>I like building things that work and figuring out why things break. By day I help students and faculty at Dakota State get their work done. After hours I run my own servers, and a security desk that watches them.</p><div class="line"><i></i></div></div></section>
+<section class="end" id="contact"><h2 data-in>Let’s talk.</h2><p data-in="1">I’m looking for internships in cloud, security operations, DevOps and network engineering.</p><div class="acts" data-in="2"></div></section>
+<script type="module" src="a.js"></script></body></html>
