@@ -84,11 +84,15 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
       const bounds = topology.getBoundingClientRect()
       const host = topology.querySelector('.lab-host').getBoundingClientRect()
       const vm = nodesRef.current.vm.getBoundingClientRect()
+      const services = nodesRef.current.beszel.getBoundingClientRect()
       const wazuh = nodesRef.current.wazuh.getBoundingClientRect()
+      const hermes = nodesRef.current.hermes.getBoundingClientRect()
       const leftLane = host.left - bounds.left - 7
       const rightLane = host.right - bounds.left + 7
-      const stacked = wazuh.left < vm.right
-      const middleLane = stacked ? rightLane : (vm.right + wazuh.left) / 2 - bounds.left
+      const stacked = services.left < vm.right
+      const middleLane = stacked ? rightLane : (vm.right + services.left) / 2 - bounds.left
+      // The gutter between the two columns of services outside the laptop.
+      const outerLane = (wazuh.right + hermes.left) / 2 - bounds.left
       const point = value => Math.round(value * 10) / 10
       const elbow = points => points.map(([x, y], i) => `${i ? 'L' : 'M'}${point(x)},${point(y)}`).join(' ')
       const next = route.edges.flatMap(([from, to]) => {
@@ -121,16 +125,23 @@ function FlowLines({ topologyRef, nodesRef, route, selected, instanceId }) {
           d = elbow([[ax, aBottom], [ax, aBottom + 16], [leftLane, aBottom + 16], [leftLane, by], [bLeft, by]])
         } else if (from === 'tailscale') {
           const lane = to === 'vm' ? middleLane : rightLane
-          d = elbow([[ax, aBottom], [ax, aBottom + 22], [lane, aBottom + 22], [lane, by], [bRight, by]])
-        } else if (from === 'vm' && to === 'r2') {
+          d = to === 'wazuh'
+            ? elbow([[ax, aBottom], [ax, aBottom + 22], [lane, aBottom + 22], [lane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
+            : elbow([[ax, aBottom], [ax, aBottom + 22], [lane, aBottom + 22], [lane, by], [bRight, by]])
+        } else if (from === 'vm' && (to === 'r2' || to === 'wazuh')) {
           d = elbow([[aLeft, ay], [leftLane, ay], [leftLane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
         } else if (from === 'vm') {
           d = elbow([[aRight, ay], [middleLane, ay], [middleLane, by], [stacked ? bRight : bLeft, by]])
-        } else if (from === 'windows' || from === 'dns') {
-          const lane = middleLane + (from === 'windows' ? -4 : 4)
-          d = elbow([[ax, a.top - bounds.top], [ax, a.top - bounds.top - 12], [lane, a.top - bounds.top - 12], [lane, by], [stacked ? bRight : bLeft, by]])
+        } else if (from === 'windows') {
+          d = stacked
+            ? elbow([[aRight, ay], [rightLane, ay], [rightLane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
+            : elbow([[ax, aBottom], [ax, bTop - 16], [bx, bTop - 16], [bx, bTop]])
+        } else if (from === 'dns') {
+          d = elbow([[aLeft, ay], [leftLane, ay], [leftLane, by], [bLeft, by]])
         } else if (to === 'discord') {
-          d = elbow([[aRight, ay], [rightLane, ay], [rightLane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
+          d = stacked
+            ? elbow([[aRight, ay], [rightLane, ay], [rightLane, by], [bRight, by]])
+            : elbow([[aRight, ay], [outerLane, ay], [outerLane, bTop - 16], [bx, bTop - 16], [bx, bTop]])
         }
         return [{ id: `${from}-${to}`, d }]
       })

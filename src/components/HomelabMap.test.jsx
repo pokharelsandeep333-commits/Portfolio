@@ -72,7 +72,7 @@ describe('Homelab map', () => {
       const { container } = render(<HomelabMap />)
       fireEvent.click(screen.getByRole('button', { name: 'Security events', exact: true }))
       const paths = () => Array.from(container.querySelectorAll('.lab-flow-track'), path => path.getAttribute('d'))
-      await waitFor(() => expect(paths()).toHaveLength(4))
+      await waitFor(() => expect(paths()).toHaveLength(5))
       const before = paths()
       fireEvent.click(screen.getByRole('button', { name: 'Windows host: Wazuh + Beszel agents', exact: true }))
       await waitFor(() => expect(paths()).not.toEqual(before))

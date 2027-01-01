@@ -99,7 +99,7 @@ export const about = {
   bio: [
     "Cyber Operations sophomore at Dakota State University, originally from Kathmandu, Nepal. I like building things that work and figuring out why things break.",
     "My day job is IT Support at DSU: deploying hardware, troubleshooting networks, managing Intune enrollment, and making sure students and faculty can actually get work done. I also run the live broadcasts for DSU athletics and esports: switching cameras, mixing audio, and keeping the stream up while the game is happening.",
-    "After hours I build and run my own infrastructure. My homelab laptop hosts my cloud storage, this site, and a home SOC that watches my servers. I also built a shift tracker for people with several jobs, an AI search over my own notes, and an inspection tool for the helpdesk.",
+    "After hours I build and run my own infrastructure. My homelab laptop hosts my cloud storage and this site, and a home SOC on AWS watches my servers. I also built a shift tracker for people with several jobs, an AI search over my own notes, and an inspection tool for the helpdesk.",
   ],
   details: [
     { label: "Education", val: "B.S. Cyber Operations", sub: "Dakota State University · Fall 2025 to Present" },
