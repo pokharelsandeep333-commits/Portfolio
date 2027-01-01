@@ -1,5 +1,5 @@
 // Public architecture snapshot, cross-checked against the owning repositories
-// and project notes on 2026-12-29. Provenance: docs/homelab-map.md.
+// and project notes on 2027-01-01. Provenance: docs/homelab-map.md.
 // Intentionally contains no private addresses, management URLs or credentials.
 const iac = 'https://github.com/pokharelsandeep333-commits/SandeepCloud-IAC'
 const soc = 'https://github.com/pokharelsandeep333-commits/wazuh-home-soc'
@@ -8,10 +8,10 @@ export const homelab = {
   heading: 'A small laptop.',
   headingAccent: 'A whole lot running.',
   intro: 'The infrastructure behind my projects, from the public web to my private home SOC. Pick a route, then select a service to see how it fits.',
-  date: 'December 2026',
+  date: 'January 2027',
   host: 'One physical homelab laptop',
   caveat: 'Architecture snapshot, not a live status dashboard. Moving lines show the direction of traffic.',
-  boundary: 'The VM and the security stack share this laptop. R2 and the Azure server are outside it.',
+  boundary: 'The VM and my private services share this laptop. The AWS server, the Azure server, and R2 are outside it.',
   instruction: 'Select any service to explore it.',
 }
 
@@ -33,7 +33,7 @@ export const labNodes = {
   vm: {
     name: 'SandeepCloud', caption: 'Ubuntu VM / Hyper-V', icon: 'server', location: 'Homelab laptop / Hyper-V',
     description: 'This Ubuntu VM runs my public applications in Docker. I moved it from AWS to the homelab in October 2026 using cloud-init, an encrypted backup, and a Cloudflare Tunnel.',
-    decision: 'Public applications get their own VM, so they stay separate from the security stack on the same laptop.',
+    decision: 'Public applications get their own VM, so they stay separate from everything else on the laptop.',
     facts: ['Nginx fronts Nextcloud, Portfolio, ShiftSentry, and the RAG app.', 'In December 2026 I restored it on a new Azure VM in about half an hour as a drill.'],
     links: [{ label: 'Read about SandeepCloud', href: '/sandeepcloud' }, { label: 'See how the VM is built', href: iac + '/tree/main/server/homelab/hyperv' }],
   },
@@ -74,7 +74,7 @@ export const labNodes = {
   },
   kuma: {
     name: 'Uptime Kuma', caption: 'Service checks + heartbeat', icon: 'chart', location: 'Azure VM / Docker',
-    description: 'Uptime Kuma checks my services from Azure and expects a regular heartbeat from the Wazuh watcher and the nightly backups. If one goes quiet, I get a Discord message.',
+    description: 'Uptime Kuma checks my services from Azure and expects a regular heartbeat from the Wazuh health check and the nightly backups. If one goes quiet, I get a Discord message.',
     decision: 'I moved it off the homelab in December 2026 so it can still alert me when the laptop or my home internet is down.',
     facts: ['It shares a small Azure VM with my DNS server.', 'Its dashboard is private.'],
     links: [{ label: 'Read the service configuration', href: iac + '/tree/main/server/adblocker' }],
@@ -87,11 +87,18 @@ export const labNodes = {
     links: [{ label: 'Set it up on your device', href: 'https://dns.sandeeppokharel.com.np/' }, { label: 'Read the Terraform', href: iac + '/tree/main/envs/azure-adblocker' }],
   },
   wazuh: {
-    name: 'Wazuh', caption: 'Security events', icon: 'shield', location: 'Homelab laptop / WSL / Docker',
-    description: 'The Wazuh manager, indexer, and dashboard run in WSL. Agents report security events from the SandeepCloud VM, the Azure server, and Windows.',
-    decision: 'The analysis runs outside the VM that hosts my public apps. I write and test my own detections, investigate noisy rules, and send high-severity alerts to Discord.',
-    facts: ['It watches file changes, logins, web requests, and Docker events.', 'The public repo has 36 custom rules and 42 replay tests.'],
-    links: [{ label: 'Read about the home SOC', href: '/home-soc' }, { label: 'Explore my detections', href: soc }],
+    name: 'Wazuh', caption: 'Security events', icon: 'shield', location: 'AWS EC2 / Docker',
+    description: 'The Wazuh manager, indexer, and dashboard run on their own AWS server, built with Terraform. Agents report security events from the SandeepCloud VM, the Azure server, and the Windows laptop.',
+    decision: 'I moved it off the laptop in January 2027, so it keeps watching when my home loses power or internet. The server has no inbound rules, and agents reach it over Tailscale.',
+    facts: ['It watches file changes, logins, web requests, and Docker events.', 'The public repo has 42 custom rules and 52 replay tests.'],
+    links: [{ label: 'Read about the home SOC', href: '/home-soc' }, { label: 'Explore my detections', href: soc }, { label: 'Read the Terraform', href: iac + '/tree/main/envs/aws-wazuh' }],
+  },
+  hermes: {
+    name: 'Hermes', caption: 'AI alert triage', icon: 'search', location: 'AWS EC2 / next to Wazuh',
+    description: 'An AI agent reads new Wazuh alerts every five minutes and messages me on Telegram only when one needs me.',
+    decision: 'Attackers can write part of a log line, so the job that reads alerts has no tools that touch the server.',
+    facts: ['A script filters and groups the alerts first, so the agent wakes only for something new.', 'Serious alerts still go straight from Wazuh to Discord.'],
+    links: [{ label: 'Read how the triage works', href: soc + '/blob/main/docs/10-ai-triage.md' }],
   },
   beszel: {
     name: 'Beszel', caption: 'Resource history', icon: 'chart', location: 'Homelab laptop / WSL / Docker',
@@ -127,7 +134,7 @@ export const labNodes = {
   windows: {
     name: 'Windows host', caption: 'Wazuh + Beszel agents', icon: 'server', location: 'Physical homelab laptop / Windows 11',
     description: 'Windows is the physical host for Hyper-V, WSL, and Jellyfin. Its Wazuh agent reports security events, and its Beszel agent reports resource use.',
-    decision: 'Hyper-V and WSL let one laptop run the public applications and the security stack in separate environments.',
+    decision: 'Hyper-V and WSL let one laptop run the public applications and my private services in separate environments.',
     facts: ['Hardening raised its CIS benchmark score from 25% to 45%.'], links: [],
   },
   r2: {
@@ -139,7 +146,7 @@ export const labNodes = {
   },
   discord: {
     name: 'Discord', caption: 'Security notifications', icon: 'message', location: 'Private notification channel',
-    description: 'High-severity Wazuh alerts land in a private Discord channel. A separate watcher posts there when Wazuh itself goes down or recovers.',
+    description: 'High-severity Wazuh alerts land in a private Discord channel. Uptime Kuma posts there when Wazuh itself goes down or recovers.',
     decision: 'Each custom alert points to a playbook entry that says what it means and what to check next.',
     facts: ['After tuning, I get about two alerts a day at most.'],
     links: [{ label: 'Read the SOC documentation', href: soc }],
@@ -157,14 +164,14 @@ export const labRoutes = [
     summary: 'My own devices take a separate route to management tools.',
     steps: ['My devices', 'Tailscale', 'SSH + private HTTPS'],
     nodes: ['tailscale', 'vm', 'wazuh', 'beszel', 'portainer', 'jellyfin', 'kuma'],
-    edges: [['tailscale', 'vm'], ['tailscale', 'portainer'], ['tailscale', 'jellyfin']],
+    edges: [['tailscale', 'vm'], ['tailscale', 'portainer'], ['tailscale', 'jellyfin'], ['tailscale', 'wazuh']],
     note: 'Tailscale controls the network path. Each service still asks for its own login.' },
   { id: 'security', label: 'Security events', icon: 'shield', color: '#74D6BC', selected: 'wazuh',
     summary: 'Activity on each server becomes something I can investigate.',
-    steps: ['Windows / VM / Azure', 'Wazuh', 'Discord'],
-    nodes: ['vm', 'windows', 'dns', 'wazuh', 'discord'],
-    edges: [['vm', 'wazuh'], ['windows', 'wazuh'], ['dns', 'wazuh'], ['wazuh', 'discord']],
-    note: 'Agents on all three machines send their events to Wazuh, which posts the high-severity ones to Discord.' },
+    steps: ['Windows / VM / Azure', 'Wazuh on AWS', 'Discord / Telegram'],
+    nodes: ['vm', 'windows', 'dns', 'wazuh', 'hermes', 'discord'],
+    edges: [['vm', 'wazuh'], ['windows', 'wazuh'], ['dns', 'wazuh'], ['wazuh', 'hermes'], ['wazuh', 'discord']],
+    note: 'Agents on all three machines send their events to Wazuh over Tailscale. It posts the high-severity ones to Discord, and Hermes reads the new ones and messages me on Telegram when one needs me.' },
   { id: 'backups', label: 'Backups', icon: 'database', color: '#C3AAFF', selected: 'r2',
     summary: 'Encrypted snapshots go to two places, on different schedules.',
     steps: ['SandeepCloud VM', 'restic encryption', 'R2 nightly / local weekly'],
@@ -174,8 +181,8 @@ export const labRoutes = [
 
 export const labGroups = {
   apps: ['nextcloud', 'portfolio', 'shiftsentry', 'rag', 'watchtower'],
-  wsl: ['wazuh', 'beszel', 'portainer', 'calendar', 'rest'],
-  external: ['r2', 'dns', 'kuma', 'discord'],
+  wsl: ['beszel', 'portainer', 'calendar', 'rest'],
+  external: ['wazuh', 'hermes', 'dns', 'discord', 'kuma', 'r2'],
 }
 
 export const labDelivery = {

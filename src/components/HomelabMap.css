@@ -56,8 +56,8 @@
 .lab-node--selected .lab-node-copy strong, .lab-node--selected .lab-node-open { color: var(--lab-route); }
 .lab-native { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 12px; align-items: center; padding-top: 16px; margin-top: 18px; border-top: 1px solid var(--lab-line); }
 .lab-native > .lab-environment-label { margin: 0; }
-/* The row gap leaves a gutter for the Wazuh to Discord line. */
-.lab-external { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 12px; margin-top: 42px; }
+/* The gaps leave gutters for the lines from Wazuh to Hermes and Discord. */
+.lab-external { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; margin-top: 42px; }
 .lab-external .lab-node { min-height: 72px; }
 .lab-external .lab-node-open { display: none; }
 .lab-flow-lines { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: none; color: var(--lab-route); }
@@ -110,7 +110,7 @@
   .lab-inspector { padding-left: 20px; }
   .lab-environments, .lab-ingress { gap: 20px; }
   .lab-delivery { flex-wrap: wrap; gap: 10px; }
-  .lab-external { column-gap: 8px; }
+  .lab-external { column-gap: 20px; }
   .lab-external .lab-node { flex-direction: column; align-items: flex-start; }
 }
 @container (max-width: 900px) {

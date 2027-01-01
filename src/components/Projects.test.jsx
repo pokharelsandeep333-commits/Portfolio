@@ -20,7 +20,7 @@ describe('Projects', () => {
     render(<Projects />)
     const link = screen.getByRole('link', { name: 'dns.sandeeppokharel.com.np' })
     expect(link).toHaveAttribute('href', 'https://dns.sandeeppokharel.com.np/')
-    expect(link.closest('li')).toHaveTextContent('Anyone can use it for free: open dns.sandeeppokharel.com.np, pick your device')
+    expect(link.closest('li')).toHaveTextContent('Anyone can use it for free. Open dns.sandeeppokharel.com.np, pick your device')
   })
 
   it('links Nextcloud to its own address, not the portfolio', () => {
