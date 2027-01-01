@@ -35,7 +35,7 @@ The four routes are deliberately selected explanations rather than an exhaustive
 
 GuardDuty, AWS Config, Authentik, Semaphore, Velociraptor, GPU acceleration, full reboot recovery, and full homelab backup coverage are not presented as completed features. The Ad-Blocker (Private Encrypted DNS Server) runs on an Azure VM, outside the homelab, so it is not on the map.
 
-The SandeepCloud, Home SOC and RAG project copy (web and resume) was refreshed on 2026-11-27 to match the move off EC2. The Private Encrypted DNS Server entry was updated on 2026-12-23 for its rebuild on Azure (`SandeepCloud-IAC/envs/azure-adblocker`). The Home SOC copy, the map and the SandeepCloud page were updated on 2027-01-01 for the Wazuh move to AWS and the AI triage. The Wazuh server's exact running hours stay out of this repo: write "10 hours a day". When refreshing project descriptions, verify them against their owning projects and update both web and resume variants together.
+The SandeepCloud, Home SOC and RAG project copy (web and resume) was refreshed on 2026-11-27 to match the move off EC2. The Private Encrypted DNS Server entry was updated on 2026-12-23 for its rebuild on Azure (`SandeepCloud-IAC/envs/azure-adblocker`). The Home SOC copy, the map and the SandeepCloud page were updated on 2027-01-01 for the Wazuh move to AWS and the AI triage. When refreshing project descriptions, verify them against their owning projects and update both web and resume variants together.
 
 ## Motion and phone layout
 
